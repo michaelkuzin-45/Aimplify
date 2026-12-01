@@ -18,6 +18,8 @@ export interface Agent {
   /** The button that opens the conversation. */
   cta: string
   ask: string[]
+  /** How a voice call is carried first; the other way is tried if that one fails. */
+  voiceOver: 'webrtc' | 'websocket'
 }
 
 export const AGENTS: Record<AgentKey, Agent> = {
@@ -32,6 +34,7 @@ export const AGENTS: Record<AgentKey, Agent> = {
     deep: '#3f6bff',
     cta: 'Speak with Martian',
     ask: ['What can you help a business with?', 'Can you book an appointment?'],
+    voiceOver: 'webrtc',
   },
   receptionist: {
     key: 'receptionist',
@@ -44,6 +47,8 @@ export const AGENTS: Record<AgentKey, Agent> = {
     deep: '#b9814a',
     cta: 'Speak with the receptionist',
     ask: ['What services do you offer?', 'I would like to ask about a website.'],
+    // on December 1, 2026 the service ended this agent's WebRTC calls a second after they began; web socket calls held
+    voiceOver: 'websocket',
   },
 }
 

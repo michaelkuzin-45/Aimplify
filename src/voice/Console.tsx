@@ -83,21 +83,23 @@ function Session({ agentKey, onClose }: { agentKey: AgentKey; onClose: () => voi
       if (mine !== attempt.current) return
     }
     setPhase('connecting')
-    connect(want, want === 'voice' ? 'webrtc' : 'websocket', mine)
+    connect(want, want === 'voice' ? agent.voiceOver : 'websocket', mine)
   }
 
   /**
-   * Opens the session. Voice goes over WebRTC, which handles live audio best; where a network blocks it, the same call
-   * is tried once more over a plain web socket.
+   * Opens the session. A voice call can travel two ways (WebRTC or a web socket). If the first cannot connect, or is
+   * over before the assistant has said anything, the other is tried once.
    */
-  const connect = (want: Kind, over: 'webrtc' | 'websocket', mine: number) => {
+  const connect = (want: Kind, over: 'webrtc' | 'websocket', mine: number, last = false) => {
     let connected = false
+    let heard = false
     const again = () => {
-      if (over !== 'webrtc' || !navigator.onLine) return false
+      if (want !== 'voice' || last || !navigator.onLine) return false
       const second = ++attempt.current
       window.clearTimeout(timer.current)
       controls.endSession()
-      retry.current = window.setTimeout(() => { if (second === attempt.current) connect(want, 'websocket', second) }, 400)
+      setPhase('connecting')
+      retry.current = window.setTimeout(() => { if (second === attempt.current) connect(want, over === 'webrtc' ? 'websocket' : 'webrtc', second, true) }, 400)
       return true
     }
     timer.current = window.setTimeout(() => {
@@ -105,7 +107,7 @@ function Session({ agentKey, onClose }: { agentKey: AgentKey; onClose: () => voi
       attempt.current++
       controls.endSession()
       fail('unavailable')
-    }, over === 'webrtc' ? PATIENCE / 2 : PATIENCE)
+    }, want === 'voice' && !last ? PATIENCE / 2 : PATIENCE)
     controls.startSession({
       agentId: agent.agentId,
       connectionType: over,
@@ -118,6 +120,7 @@ function Session({ agentKey, onClose }: { agentKey: AgentKey; onClose: () => voi
       },
       onMessage: ({ message, role }) => {
         if (mine !== attempt.current || !message) return
+        if (role !== 'user') heard = true
         // what was typed is already shown; what was spoken arrives as a transcript
         if (role === 'user' && want === 'text') return
         if (role !== 'user') setWaiting(false)
@@ -131,7 +134,7 @@ function Session({ agentKey, onClose }: { agentKey: AgentKey; onClose: () => voi
         if (mine !== attempt.current) return
         window.clearTimeout(timer.current)
         setWaiting(false)
-        if (!connected && again()) return
+        if ((!connected || (!heard && details.reason !== 'user')) && again()) return
         if (details.reason === 'error') return fail(connected ? 'dropped' : 'unavailable')
         if (!connected) return fail('unavailable')
         setEndedBy(details.reason === 'agent' ? 'them' : 'you')

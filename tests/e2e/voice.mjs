@@ -14,7 +14,7 @@ const tone = (() => {
 
 /** Answers like the voice service. `script` says how this call should go. */
 async function standIn(page, script, seen) {
-  await page.route(/api(\.us)?\.elevenlabs\.io\/v1\/convai\/conversation\/token/, (r) => r.fulfill({ status: 500, body: 'no live audio here' }))
+  await page.route(/api(\.us)?\.elevenlabs\.io\/v1\/convai\/conversation\/token/, (r) => { seen.tokens++; return r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, body: 'no live audio here' }) })
   await page.route(/livekit/, (r) => r.abort())
   await page.routeWebSocket(/elevenlabs\.io\/v1\/convai\/conversation\?/, (ws) => {
     seen.urls.push(ws.url())
@@ -25,8 +25,9 @@ async function standIn(page, script, seen) {
       const m = JSON.parse(raw)
       if (m.type === 'conversation_initiation_client_data') {
         seen.init.push(m)
+        if (script.hangUp) setTimeout(() => ws.close({ code: 1000, reason: 'done' }), 300)
         ws.send(JSON.stringify({ type: 'conversation_initiation_metadata', conversation_initiation_metadata_event: { conversation_id: 'test', agent_output_audio_format: 'pcm_16000', user_input_audio_format: 'pcm_16000' } }))
-        setTimeout(() => {
+        if (!script.hangUp) setTimeout(() => {
           say('Hello from the stand-in.')
           if (!m.conversation_config_override?.conversation?.text_only) for (let i = 0; i < 14; i++) setTimeout(() => ws.send(JSON.stringify({ type: 'audio', audio_event: { audio_base_64: tone, event_id: id } })), i * 120)
         }, 250)
@@ -56,7 +57,7 @@ async function visit(agent, script = {}, options = {}) {
   const outside = []
   await context.route((u) => u.hostname !== new URL(base).hostname && !/elevenlabs|livekit/.test(u.hostname), (r) => { outside.push(r.request().url()); r.abort() })
   const page = await context.newPage()
-  const seen = { urls: [], init: [], said: [], errors: [], tabs: 0, outside }
+  const seen = { urls: [], init: [], said: [], errors: [], tabs: 0, outside, tokens: 0 }
   page.on('pageerror', (e) => seen.errors.push(e.message))
   context.on('page', () => seen.tabs++)
   await standIn(page, script, seen)
@@ -96,7 +97,7 @@ for (const [agent, id] of Object.entries(AGENT_IDS)) {
     check(`${agent}: no new tab, no errors, nothing else contacted`, t.seen.tabs === 0 && t.seen.errors.length === 0 && t.seen.outside.length === 0, [...t.seen.errors, ...t.seen.outside].join(' '))
     await t.context.close()
   }
-  // spoken conversation (live audio blocked here, so it falls back to a web socket)
+  // spoken conversation (no WebRTC here: Martian falls back to a web socket, the receptionist starts on one)
   {
     const t = await visit(agent)
     await t.page.click('.talk-start')
@@ -128,6 +129,15 @@ for (const [name, deny, title] of [['blocked microphone', 'NotAllowedError', 'mi
   await t.page.click('.talk-controls button:has-text("type instead")')
   await t.page.waitForSelector('.talk.is-live', { timeout: 10000 }).catch(() => {})
   check(`${name}: typing still works`, (await t.page.$('.talk.is-live')) !== null)
+  await t.context.close()
+}
+{
+  // a call that is over before the assistant says anything is tried the other way, then reported honestly
+  const t = await visit('receptionist', { hangUp: true })
+  await t.page.click('.talk-start')
+  await t.page.waitForSelector('.talk-problem', { timeout: 30000 }).catch(() => {})
+  check('silent hang-up: the other way is tried once', t.seen.urls.length === 1 && t.seen.tokens === 1, `${t.seen.urls.length} socket, ${t.seen.tokens} token`)
+  check('silent hang-up: and then said to be unavailable', (await t.page.textContent('.talk-problem').catch(() => '')).includes('unavailable'))
   await t.context.close()
 }
 {
