@@ -1,7 +1,8 @@
 /**
  * Martian's reveal. A curtain of light stands on the stage and lifts as the visitor comes through the arch; behind it
  * the character floats, with a ring that moves like a voice and three glass panels playing a sample call.
- * The character is the approved model, floating only: it is not rigged or animated.
+ * The character is the approved model. It is given small movements of its parts only: it blinks, tilts its head, perks
+ * its ears, waves, and moves with the voice of a live conversation.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -13,6 +14,8 @@ import { at, ramp } from '../story'
 import type { Shared } from '../shared'
 import { COLOR } from '@/content/rooms'
 import { BODY, DISPLAY, additive, canvasTexture, raw, roundRect } from './fx'
+import { animate, rig } from './martianRig'
+import { speakWith, voice } from '@/voice/store'
 
 const [MX, MY, MZ] = plan.rotunda.martian as [number, number, number]
 const ROOM = at('martian')
@@ -100,6 +103,8 @@ function Character({ shared, tier }: { shared: Shared; tier: LiveTier }) {
       }
       mesh.material = m
     })
+    // its parts are hung on pivots so they can move; nothing about their shape changes
+    const joints = rig(root)
     // centre it on its own middle and give it the height we want
     const box = new THREE.Box3().setFromObject(root)
     const size = box.getSize(new THREE.Vector3())
@@ -109,7 +114,7 @@ function Character({ shared, tier }: { shared: Shared; tier: LiveTier }) {
     root.position.set(-centre.x * scale, -centre.y * scale, -centre.z * scale)
     root.scale.multiplyScalar(scale)
     holder.add(root)
-    return { holder, made }
+    return { holder, made, joints }
   }, [model])
   // the studio is drawn on the graphics card, so it is made (and thrown away) with the effect, not with the memo
   useLayoutEffect(() => {
@@ -124,16 +129,30 @@ function Character({ shared, tier }: { shared: Shared; tier: LiveTier }) {
     if (!g) return
     const t = clock.elapsedTime
     const k = reveal(shared.shown)
-    g.position.set(MX, MY + 0.4 + Math.sin(t * 1.15) * 0.085 - (1 - k) * 0.45, MZ)
-    g.scale.setScalar(0.9 + k * 0.1)
+    // as the eye lifts to Martian Nova, Martian steps down out of the way
+    const gone = ramp(shared.shown, ROOM + 0.3, ROOM + 0.82)
+    g.visible = gone < 0.99
+    g.position.set(MX, MY + 0.4 + Math.sin(t * 1.15) * 0.085 - (1 - k) * 0.45 - gone * 2.4, MZ)
+    g.scale.setScalar((0.9 + k * 0.1) * (1 - gone * 0.85))
     // turns gently to face whoever is looking
     const face = Math.atan2(camera.position.x - MX, camera.position.z - MZ)
     const ease = 1 - Math.exp(-delta * 3)
     g.rotation.y += (face * 0.7 + shared.px * 0.34 + Math.sin(t * 0.4) * 0.05 - g.rotation.y) * ease
     g.rotation.x += (shared.py * -0.08 - g.rotation.x) * ease
     g.rotation.z = Math.sin(t * 0.8) * 0.018
+    animate(built.joints, t, delta, voice.level, shared.px, shared.py)
   })
-  return <group ref={ref}><primitive object={built.holder} /></group>
+  return (
+    <group
+      ref={ref}
+      // touching the character starts a conversation
+      onClick={(e) => { if (e.delta < 8 && Math.abs(shared.shown - ROOM) < 0.4) { e.stopPropagation(); speakWith('martian') } }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
+      <primitive object={built.holder} />
+    </group>
+  )
 }
 
 const curtainVertex = /* glsl */ `
@@ -210,7 +229,9 @@ function Voice({ shared, speaking }: { shared: Shared; speaking: React.RefObject
     if (!m) return
     const t = clock.elapsedTime
     const k = reveal(shared.shown)
-    level.current += ((speaking.current ?? 0) - level.current) * (1 - Math.exp(-delta * 7))
+    // a live conversation takes over from the sample call
+    const heard = voice.speaking ? Math.min(1, 0.25 + voice.level * 1.2) : (speaking.current ?? 0)
+    level.current += (heard - level.current) * (1 - Math.exp(-delta * (voice.speaking ? 14 : 7)))
     for (let i = 0; i < BARS; i++) {
       const a = (i / BARS) * Math.PI * 2
       const wave = Math.abs(Math.sin(a * 7 + t * 5.1) * Math.sin(a * 3 - t * 3.4) + Math.sin(a * 13 + t * 8) * 0.4)
@@ -223,7 +244,7 @@ function Voice({ shared, speaking }: { shared: Shared; speaking: React.RefObject
       m.setMatrixAt(i, helper.matrix)
     }
     m.instanceMatrix.needsUpdate = true
-    material.opacity = 0.25 + k * 0.6
+    material.opacity = (0.25 + k * 0.6) * (1 - ramp(shared.shown, ROOM + 0.25, ROOM + 0.7))
   })
   return (
     <instancedMesh ref={mesh} args={[undefined, material, BARS]} position={[MX, MY + 0.4, MZ - 1.15]} frustumCulled={false} renderOrder={6}>
@@ -290,7 +311,7 @@ function Panels({ shared, speaking }: { shared: Shared; speaking: React.RefObjec
     const g = group.current
     if (!g) return
     // a tall window has no room beside the character for the glass panels
-    g.visible = k > 0.01 && shared.shown < ROOM + 0.7 && size.width > size.height * 0.9
+    g.visible = k > 0.01 && shared.shown < ROOM + 0.5 && size.width > size.height * 0.9
     if (!g.visible) { call.current.t = -1; speaking.current = 0; return }
     g.children.forEach((child, i) => {
       const side = i === 0 ? -1 : 1
@@ -424,7 +445,7 @@ export function Martian({ tier, shared }: { tier: LiveTier; shared: Shared }) {
   const speaking = useRef(0)
   const group = useRef<THREE.Group>(null)
   // nothing here is drawn until the rotunda can be seen
-  useFrame(() => { if (group.current) group.current.visible = shared.shown > ROOM - 1.4 && shared.shown < ROOM + 0.9 })
+  useFrame(() => { if (group.current) group.current.visible = shared.shown > ROOM - 1.4 && shared.shown < ROOM + 1.5 })
   return (
     <group ref={group}>
       <Character shared={shared} tier={tier} />

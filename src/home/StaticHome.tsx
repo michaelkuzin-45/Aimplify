@@ -1,4 +1,4 @@
-/** The same visit as a page: one rendered picture per room. For phones, reduced motion and computers without 3D. */
+/** The same visit as a page: one rendered picture per room. For reduced motion, data saving and devices without 3D. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { END, at } from '@/atrium/chapters'
 import { COLOR, ROOMS, type Action } from '@/content/rooms'
@@ -7,9 +7,12 @@ import { Btn, Footer, Header } from '@/components/Chrome'
 import { Packages } from '@/components/Packages'
 import { RequestForm } from '@/components/RequestForm'
 import { Still } from '@/components/Still'
-import { SCREENS } from '@/content/screens'
+import { DEMOS } from '@/content/showcase'
+import { canDrawPhone3D, decideTier } from '@/atrium/lib/capability'
+import { speakWith } from '@/voice/store'
 
-export default function StaticHome() {
+export default function StaticHome({ onShow3D }: { onShow3D: () => void }) {
+  const [offer3D] = useState(() => window.matchMedia('(max-width: 760px)').matches && decideTier() === 'static' && canDrawPhone3D())
   const root = useRef<HTMLDivElement>(null)
   const [dock, setDock] = useState(false)
 
@@ -37,7 +40,9 @@ export default function StaticHome() {
     return () => { reveal.disconnect(); watch.disconnect() }
   }, [])
 
-  const action = (a: Action, i: number) => <Btn key={a.label} primary={i === 0} href={a.href ?? `#${a.to}`}>{a.label}</Btn>
+  const action = (a: Action, i: number) => a.talk
+    ? <Btn key={a.label} primary={i === 0} onClick={() => speakWith(a.talk!)}>{a.label}</Btn>
+    : <Btn key={a.label} primary={i === 0} href={a.href ?? `#${a.to}`}>{a.label}</Btn>
 
   return (
     <div className="home home--static" ref={root}>
@@ -50,12 +55,12 @@ export default function StaticHome() {
               {i === 0 ? <h1 id={`h-${r.id}`}>{r.title}</h1> : <h2 id={`h-${r.id}`}>{r.title}</h2>}
               <p className="panel-text">{r.text}</p>
               {r.id === 'websites' && (
-                <div className="strip" role="list" aria-label="Concept website designs">
-                  {SCREENS.map((s) => <figure key={s.id} role="listitem"><img src={s.src} alt={s.name} loading="lazy" width={760} height={475} /><figcaption>{s.name}</figcaption></figure>)}
+                <div className="strip" role="list" aria-label="Demonstration websites">
+                  {DEMOS.map((d) => <figure key={d.id} role="listitem"><a href={d.href}><img src={`/images/showcase/${d.id}.webp`} alt={`${d.name}, ${d.kind}`} loading="lazy" width={760} height={475} /></a><figcaption>{d.name}: {d.kind}</figcaption></figure>)}
                 </div>
               )}
-              <div className="panel-actions">{r.actions.map(action)}</div>
-              {r.note && r.id !== 'websites' && <p className="panel-note">{r.note.replace('on screen', 'in the picture')}</p>}
+              <div className="panel-actions">{r.actions.map(action)}{i === 0 && offer3D && <Btn onClick={onShow3D}>Show the 3D tour</Btn>}</div>
+              {r.note && <p className="panel-note">{r.id === 'websites' ? 'Demonstration sites for invented businesses.' : r.note.replace('on the glass', 'in the picture')}</p>}
             </div>
           </section>
         ))}

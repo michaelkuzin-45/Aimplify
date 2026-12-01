@@ -1,5 +1,6 @@
 /** The rooms of the homepage: what each one says, where it sends you, and its colour. */
 import type { ChapterId } from '@/atrium/chapters'
+import type { AgentKey } from '@/voice/agents'
 
 export const COLOR = {
   champagne: '#e2c48f',
@@ -8,6 +9,7 @@ export const COLOR = {
   sapphire: '#7c9dff',
   cyan: '#6fd6f5',
   violet: '#a98fff',
+  nova: '#93a4ff',
   teal: '#43d3c8',
   steel: '#9bbde0',
 } as const
@@ -17,6 +19,8 @@ export interface Action {
   href?: string
   /** Walk on to this room instead of leaving the page. */
   to?: ChapterId
+  /** Open a live conversation, here on the page. */
+  talk?: AgentKey
 }
 
 export interface RoomCopy {
@@ -41,27 +45,27 @@ export const ROOMS: RoomCopy[] = [
     id: 'atrium', name: 'Atrium', accent: COLOR.champagne,
     title: 'One team for the whole front desk.',
     text: 'Your website, your phone, your bookings and your follow-up, built to work as a single system.',
-    actions: [{ label: 'See what we build', to: 'websites' }, { label: 'View packages', to: 'packages' }],
+    actions: [{ label: 'Begin with Martian', to: 'martian' }, { label: 'Jump to websites', to: 'websites' }],
   },
   {
     id: 'gallery', name: 'Upper gallery', accent: COLOR.emerald,
     title: 'Made to impress. Built to be used.',
-    text: 'The care that goes into this building goes into your site: it has to look the part and still get a visitor to call, book or ask.',
-    actions: [{ label: 'Start your project', href: '/start.html' }, { label: 'Visit the website room', to: 'websites' }],
-  },
-  {
-    id: 'websites', name: 'Websites', accent: COLOR.cyan,
-    title: 'This could be your business.',
-    text: 'New websites and redesigns that look premium, work on every phone and turn visitors into inquiries. Typically $1,000 to $5,000.',
-    actions: [{ label: 'Explore Websites', href: '/websites.html' }, { label: 'Start your project', href: '/start.html?need=website' }],
-    note: 'The screens show concept designs for invented businesses.',
+    text: 'The care that goes into this building goes into your business: it has to look the part and still get a customer to call, book or ask.',
+    actions: [{ label: 'Start your project', href: '/start.html' }, { label: 'Meet Martian', to: 'martian' }],
   },
   {
     id: 'martian', name: 'Martian AI', accent: COLOR.violet,
-    title: 'Introducing Martian AI.',
-    text: 'An AI receptionist that answers customers, collects the details of a lead and helps book appointments, even after hours.',
-    actions: [{ label: 'Talk to Martian', href: '/ai-receptionist.html#talk-to-martian' }, { label: 'AimPlify receptionist demo', href: '/ai-receptionist.html#aimplify-receptionist' }],
-    note: 'The conversation on screen is a sample.',
+    title: 'Meet Martian AI.',
+    text: 'An AI receptionist that answers customers, collects the details of a lead and helps book appointments. Speak with Martian right here.',
+    actions: [{ label: 'Speak with Martian', talk: 'martian' }, { label: 'AimPlify Receptionist', talk: 'receptionist' }, { label: 'About Martian', href: '/ai-receptionist.html' }],
+    note: 'The conversation on the glass is a sample. The buttons start a real one.',
+  },
+  {
+    id: 'nova', name: 'Martian Nova', accent: COLOR.nova,
+    title: 'Martian Nova.',
+    text: 'The next generation of Martian AI. Coming 2027.',
+    actions: [{ label: 'See the unveiling', href: '/ai-receptionist.html#nova' }, { label: 'Speak with Martian today', talk: 'martian' }],
+    note: 'A future concept. There is nothing to try yet.',
   },
   {
     id: 'systems', name: 'Automation', accent: COLOR.teal,
@@ -72,10 +76,17 @@ export const ROOMS: RoomCopy[] = [
   },
   {
     id: 'games', name: 'FRONTLINE', accent: COLOR.steel,
-    title: 'FRONTLINE, in development.',
-    text: 'A tactical first-person war game for the web browser. Single-player target: March 25, 2027, subject to change.',
-    actions: [{ label: 'Explore the 3D Technology', href: '/games.html#technology' }, { label: 'Game overview', href: '/games.html' }],
-    note: 'Contains simulated combat and violence.',
+    title: 'A new battlefield arrives in 2027.',
+    text: 'FRONTLINE: an immersive tactical battlefield built for the browser. In development.',
+    actions: [{ label: 'Discover FRONTLINE', href: '/games.html' }, { label: 'Explore 3D Technology', href: '/games/technology' }],
+    note: 'Working title. Target date subject to change. Contains simulated combat and violence.',
+  },
+  {
+    id: 'websites', name: 'Websites', accent: COLOR.cyan,
+    title: 'Websites you can step into.',
+    text: 'Open three live demonstration sites, each with its own style, then picture yours. Projects are typically $1,000 to $5,000.',
+    actions: [{ label: 'Open the showroom', href: '/websites.html' }, { label: 'Start your project', href: '/start.html?need=website' }],
+    note: 'Demonstration sites for invented businesses. Select a screen to open one.',
   },
   {
     id: 'packages', name: 'Packages', accent: COLOR.champagne,

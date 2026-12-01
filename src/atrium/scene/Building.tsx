@@ -140,12 +140,13 @@ export function Building({ tier, shared, rooms, part = 'walk' }: { tier: LiveTie
     const byArea: { node: THREE.Object3D; area: string; above?: number }[] = []
     // reflections are not part of the rooms, so they stay out of the pictures the rooms are photographed in
     mirror.userData.unreflected = true
-    const letters: { node: THREE.Object3D; index: number; rest: number }[] = []
+    // a packed model keeps each letter's size and place in its node, so both are remembered, never overwritten
+    const letters: { node: THREE.Object3D; index: number; rest: THREE.Vector3; size: THREE.Vector3 }[] = []
     for (const node of [...root.children]) {
       const [area = '', kind = ''] = String(node.userData.group ?? '').split('.')
       byArea.push({ node, area })
       const letter = /^(?:letter|face)(\d)$/.exec(kind)
-      if (letter) letters.push({ node, index: Number(letter[1]), rest: node.position.y })
+      if (letter) letters.push({ node, index: Number(letter[1]), rest: node.position.clone(), size: node.scale.clone() })
       else {
         node.matrixAutoUpdate = false
         node.updateMatrix()
@@ -158,17 +159,19 @@ export function Building({ tier, shared, rooms, part = 'walk' }: { tier: LiveTie
         const twin = node.clone(true)
         under(floor).add(twin)
         byArea.push({ node: twin, area, above: areas[floor as Area].floor })
-        if (letter) letters.push({ node: twin, index: Number(letter[1]), rest: twin.position.y })
+        if (letter) letters.push({ node: twin, index: Number(letter[1]), rest: twin.position.clone(), size: twin.scale.clone() })
       }
     }
     return { root, mirror, byArea, letters, dispose }
   }, [model, textures, rooms, gl, tier, assets])
   useLayoutEffect(() => built.dispose, [built])
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera, size }) => {
     const { x, y, z } = camera.position
     // only the parts of the building that can be seen from here are drawn
-    for (const { node, area, above } of built.byArea) node.visible = (above === undefined || y > above + 0.3) && areaVisible(area, x, y, z)
+    // a phone draws the furnished upper floors only while the visitor is up among them
+    const upstairs = !shared.phone || (shared.shown > 0.4 && shared.shown < 2.7)
+    for (const { node, area, above } of built.byArea) node.visible = (above === undefined || y > above + 0.3) && areaVisible(area, x, y, z) && (upstairs || !(area === 'upper' && /(furnish|foliage)$/.test(String(node.userData.group))))
     // the title comes up out of the stage one letter after another as the visitor arrives
     const arrive = ramp(shared.shown, at('games') - 0.62, at('games') - 0.02)
     for (const l of built.letters) {
@@ -176,7 +179,12 @@ export function Building({ tier, shared, rooms, part = 'walk' }: { tier: LiveTie
       const eased = 1 - Math.pow(1 - k, 3)
       // until it starts to rise a letter is under the stage, which is also the ceiling of the room below
       if (k <= 0) l.node.visible = false
-      l.node.position.y = l.rest - (1 - eased) * (plan.games.title.size + 0.55)
+      // on a phone held upright the whole word is set smaller, about its own middle, so it fits across the screen
+      const small = shared.phone && size.width < size.height * 0.9 ? 0.56 : 1
+      const { y: base, z: back } = plan.games.title
+      const middle = base + 0.5
+      l.node.scale.copy(l.size).multiplyScalar(small)
+      l.node.position.set(l.rest.x * small, middle + (l.rest.y - middle) * small - (1 - eased) * (plan.games.title.size + 0.55), back + (l.rest.z - back) * small)
     }
   })
 

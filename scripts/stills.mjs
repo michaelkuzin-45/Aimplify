@@ -7,14 +7,16 @@ import sharp from 'sharp'
 
 const BASE = process.env.BASE ?? 'http://localhost:5190'
 const OUT = 'public/images/rooms'
-const ROOMS = ['arrival', 'atrium', 'gallery', 'websites', 'martian', 'systems', 'games', 'packages', 'start']
+/** In the order of the walk (src/atrium/chapters.ts). */
+const ROOMS = ['arrival', 'atrium', 'gallery', 'martian', 'nova', 'systems', 'games', 'websites', 'packages', 'start']
 /** The consultation suite: the whole room, then each package's bay. */
 const SUITE = ['suite', 'suite-care', 'suite-care-plus', 'suite-concierge']
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : [...ROOMS, ...SUITE]
 /** Seconds to stay before the picture is taken, so the room's moving parts are in a telling state. */
-const STAY = { martian: 5.5, systems: 4.4, websites: 2, games: 2.6, gallery: 2.4 }
+const STAY = { martian: 5.5, nova: 4.5, systems: 4.4, websites: 2, games: 2.6, gallery: 2.4 }
 // name, the page's size, device scale, the saved picture's size
-const SHAPES = [['wide', { width: 1280, height: 720 }, 1.5, [1600, 900]], ['tall', { width: 600, height: 1200 }, 1.5, [900, 1800]]]
+// upright pictures are taken with the phone's own camera positions
+const SHAPES = [['wide', { width: 1280, height: 720 }, 1.5, [1600, 900]], ['tall', { width: 450, height: 900 }, 2, [900, 1800]]]
 
 mkdirSync(OUT, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
@@ -38,10 +40,10 @@ for (const [shape, viewport, deviceScaleFactor, [width, height]] of SHAPES) {
   }
   if (!wanted.some((r) => ROOMS.includes(r))) continue
   const page = await browser.newPage({ viewport, deviceScaleFactor })
-  await page.goto(`${BASE}/?tier=full&capture`)
+  await page.goto(`${BASE}/?tier=${shape === 'tall' ? 'mobile' : 'full'}&capture`)
   await page.waitForSelector('.home.is-ready', { timeout: 90000 })
   // only the building: none of the page's words or controls
-  await page.addStyleTag({ content: '.head,.panels,.directory,.cue,.progress,.shade,.desk,.foot,.loading,.skip{opacity:0!important;transition:none!important}.stage .still{display:none}' })
+  await page.addStyleTag({ content: '.head,.panels,.directory,.cue,.progress,.shade,.desk,.foot,.loading,.skip,.stepper{opacity:0!important;transition:none!important}.stage .still{display:none}' })
   for (const room of wanted.filter((r) => ROOMS.includes(r))) {
     await page.evaluate((u) => window.__atrium.go(u), ROOMS.indexOf(room))
     await page.waitForTimeout((STAY[room] ?? 2) * 1000)

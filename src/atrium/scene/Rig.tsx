@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { makePose } from '../lib/cameraPath'
-import { cameraAt, shiftAt, tallAt } from '../story'
+import { cameraAt, phoneCameraAt, riseAt, shiftAt, tallAt } from '../story'
 import type { Shared } from '../shared'
 
 export function Rig({ shared }: { shared: Shared }) {
@@ -11,16 +11,22 @@ export function Rig({ shared }: { shared: Shared }) {
   const forward = useMemo(() => new THREE.Vector3(), [])
   const right = useMemo(() => new THREE.Vector3(), [])
   const look = useRef({ x: 0, y: 0 })
+  const turned = useRef(0)
+  const aim = useMemo(() => new THREE.Vector3(), [])
+  const up = useMemo(() => new THREE.Vector3(0, 1, 0), [])
 
   useFrame(({ camera, clock, size }, delta) => {
     const lens = camera as THREE.PerspectiveCamera
-    cameraAt(shared.shown, pose)
     const aspect = size.width / size.height
     // composed for a wide screen: a squarer one widens the lens to keep most of the view sideways
     const tall = aspect < 0.9
-    const [opening, rise] = tallAt(shared.shown)
+    // a phone held upright has framing of its own
+    const phone = shared.phone && tall
+    ;(phone ? phoneCameraAt : cameraAt)(shared.shown, pose)
+    const [opening, tallRise] = tallAt(shared.shown)
+    const rise = phone ? riseAt(shared.shown) : tallRise
     // a narrower window than the one these were set for opens the lens further, keeping the same view sideways
-    const fit = tall ? opening * Math.max(1, 0.58 / aspect) : Math.max(1, (16 / 9) * 0.84 / aspect)
+    const fit = phone ? Math.min(1.12, Math.max(0.92, 0.5 / aspect)) : tall ? opening * Math.max(1, 0.58 / aspect) : Math.max(1, (16 / 9) * 0.84 / aspect)
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(pose.fov) / 2) * fit))
 
     const ease = 1 - Math.exp(-Math.min(delta, 0.1) * 2.6)
@@ -35,7 +41,10 @@ export function Rig({ shared }: { shared: Shared }) {
       .addScaledVector(right, look.current.x * 0.2 + Math.sin(t * 0.21) * 0.035)
       .addScaledVector(forward, shared.dive * 1.5)
     lens.position.y += -look.current.y * 0.12 + Math.sin(t * 0.33) * 0.022
-    lens.lookAt(pose.target)
+    // a finger dragged sideways turns the head; it comes back as the walk moves on
+    if (Math.abs(shared.velocity) > 0.04) shared.drag *= Math.exp(-delta * 3)
+    turned.current += (shared.drag - turned.current) * (1 - Math.exp(-delta * 9))
+    lens.lookAt(aim.copy(pose.target).sub(lens.position).applyAxisAngle(up, turned.current).add(lens.position))
     lens.fov = fov * (1 - shared.dive * 0.12)
 
     const [sx, sy] = shiftAt(shared.shown)

@@ -8,6 +8,7 @@ import { Building } from './scene/Building'
 import { Blooms, Dust, SignalLines } from './scene/Light'
 import { Martian } from './scene/Martian'
 import { Rig } from './scene/Rig'
+import { NovaRoom } from './scene/NovaRoom'
 import { Chandelier } from './scene/Chandelier'
 import { SuiteDisplays, SuiteRig } from './scene/Suite'
 import type { Part } from './assets'
@@ -28,7 +29,30 @@ export interface AtriumCanvasProps {
   part?: Part
 }
 
-const MAX_DPR: Record<LiveTier, number> = { full: 1.4, lite: 1.25 }
+const MAX_DPR: Record<LiveTier, number> = { full: 1.4, lite: 1.25, mobile: 1.5 }
+/**
+ * On a phone the scene is drawn at full rate while the visitor is moving through it, and at half rate while they are
+ * reading, which spares the battery.
+ */
+function Pace({ shared, active }: { shared: Shared; active: boolean }) {
+  const advance = useThree((s) => s.advance)
+  useEffect(() => {
+    if (!active) return
+    let frame = 0
+    let last = 0
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick)
+      const busy = shared.shown !== shared.target || now - shared.touched < 1500
+      if (!busy && now - last < 31) return
+      last = now
+      advance(now / 1000)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [advance, shared, active])
+  return null
+}
+
 /** Dev server only: `?capture` draws at a high fixed resolution, for the room pictures (npm run stills). */
 const CAPTURE = import.meta.env.DEV && new URLSearchParams(window.location.search).has('capture')
 
@@ -37,12 +61,13 @@ const CAPTURE = import.meta.env.DEV && new URLSearchParams(window.location.searc
  * long frame, so it only happens while the camera is at rest.
  */
 function Governor({ shared, max, start, onDpr }: { shared: Shared; max: number; start: number; onDpr: (n: number) => void }) {
+  // a phone resting between touches draws at half rate on purpose, so only moving frames are judged
   const state = useRef({ frames: 0, total: 0, dpr: start, wanted: start, settle: 90 })
   useFrame((_, delta) => {
     const s = state.current
     // the first second and a half is spent warming up and says nothing about the device
     if (s.settle > 0) { s.settle--; return }
-    if (delta < 0.25) {
+    if (delta < 0.25 && !(shared.phone && performance.now() - shared.touched > 1500)) {
       s.frames++
       s.total += delta
       if (s.frames >= 75) {
@@ -66,6 +91,7 @@ function Scene({ tier, shared, onReady, part }: Pick<AtriumCanvasProps, 'tier' |
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
   const rooms = useMemo(() => makeRooms(gl, tier === 'full' ? 256 : 128), [gl, tier])
+  const phone = tier === 'mobile'
   useEffect(() => () => rooms.dispose(), [rooms])
   const report = useRef(onReady)
   report.current = onReady
@@ -106,7 +132,7 @@ function Scene({ tier, shared, onReady, part }: Pick<AtriumCanvasProps, 'tier' |
       <>
         <Building tier={tier} shared={shared} rooms={rooms} part="suite" />
         <SuiteDisplays shared={shared} />
-        <Dust count={full ? 120 : 60} min={[-8, 0.8, 21]} max={[8, 5.4, 30]} colour="#ffe2b8" />
+        <Dust count={full ? 120 : 50} min={[-8, 0.8, 21]} max={[8, 5.4, 30]} colour="#ffe2b8" />
         <Blooms />
       </>
     )
@@ -115,15 +141,16 @@ function Scene({ tier, shared, onReady, part }: Pick<AtriumCanvasProps, 'tier' |
   return (
     <>
       <Building tier={tier} shared={shared} rooms={rooms} />
-      <Mirrored tier={tier} floor={0}>{(mirrored) => <Chandelier share={(full ? 1 : 0.6) * (mirrored ? 0.4 : 1)} shared={shared} rooms={rooms} mirrored={mirrored} />}</Mirrored>
+      <Mirrored tier={tier} floor={0}>{(mirrored) => <Chandelier share={(full ? 1 : phone ? 0.45 : 0.6) * (mirrored ? 0.4 : 1)} shared={shared} rooms={rooms} mirrored={mirrored} />}</Mirrored>
       <SignalLines />
       <Screens />
       <Plaques />
       <group userData={{ unreflected: true }}><Martian tier={tier} shared={shared} /></group>
       <Systems shared={shared} />
       <group userData={{ unreflected: true }}><GamesStage shared={shared} count={full ? 420 : 200} /></group>
-      <Plinths shared={shared} />
-      <Dust count={full ? 520 : 240} min={[-13, 0.6, -16]} max={[13, 12, 15]} colour="#ffe2b8" />
+      <Plinths shared={shared} rooms={rooms} />
+      <NovaRoom shared={shared} phone={phone} />
+      <Dust count={full ? 520 : phone ? 130 : 240} min={[-13, 0.6, -16]} max={[13, 12, 15]} colour="#ffe2b8" />
       <Blooms />
     </>
   )
@@ -145,7 +172,7 @@ export default function AtriumCanvas({ tier, shared, active, onReady, onFail, pa
         className="atrium-canvas"
         aria-hidden="true"
         dpr={dpr}
-        frameloop={active ? 'always' : 'never'}
+        frameloop={!active || tier === 'mobile' ? 'never' : 'always'}
         camera={{ fov: 60, near: 0.12, far: 120 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         // let a finger scroll the page
@@ -160,6 +187,7 @@ export default function AtriumCanvas({ tier, shared, active, onReady, onFail, pa
         }}
       >
         {part === 'suite' ? <SuiteRig shared={shared} /> : <Rig shared={shared} />}
+        {tier === 'mobile' && <Pace shared={shared} active={active} />}
         <Suspense fallback={null}>
           <Scene tier={tier} shared={shared} onReady={onReady} part={part} />
           {!CAPTURE && <Governor shared={shared} max={limit} start={dpr} onDpr={setDpr} />}

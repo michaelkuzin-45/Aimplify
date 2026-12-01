@@ -11,3 +11,5 @@ __pycache__/
 # the building: Blender scenes and raw bakes (rebuilt by scripts/blender/atrium/run.sh)
 /blender/
 /assets-src/
+
+test-results/

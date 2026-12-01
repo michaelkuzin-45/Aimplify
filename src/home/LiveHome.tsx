@@ -1,15 +1,17 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useProgress } from '@react-three/drei'
 import { CHAPTERS, END, LENGTH, at, uAtScroll, type ChapterId } from '@/atrium/story'
-import { makeShared } from '@/atrium/shared'
-import type { LiveTier } from '@/atrium/lib/capability'
+import { makeShared, type Shared } from '@/atrium/shared'
+import { choosePictures, type LiveTier } from '@/atrium/lib/capability'
 import { COLOR, ROOMS, type Action } from '@/content/rooms'
 import { WEBSITE_RANGE } from '@/content/packages'
+import { DEMOS } from '@/content/showcase'
 import { Btn, Footer, Header } from '@/components/Chrome'
 import { Packages } from '@/components/Packages'
 import { RequestForm } from '@/components/RequestForm'
 import { Still } from '@/components/Still'
 import { usePointer } from '@/components/RoomView'
+import { speakWith } from '@/voice/store'
 import { useStory } from './useStory'
 
 const AtriumCanvas = lazy(() => import('@/atrium/AtriumCanvas'))
@@ -38,19 +40,67 @@ const cameBackTo = () => {
 /** Where a link in the story leads when the address already names a room. */
 const roomInAddress = () => CHAPTERS.indexOf(window.location.hash.slice(1) as ChapterId)
 
-export default function LiveHome({ tier, onFail }: { tier: LiveTier; onFail: () => void }) {
-  const shared = useMemo(() => makeShared(0), [])
-  const root = useRef<HTMLDivElement>(null)
-  const [ready, setReady] = useState(false)
-  const [height, setHeight] = useState(() => window.innerHeight)
-  const { view, veil, bar, goTo } = useStory(shared, root)
-  usePointer(shared)
-
+/** A finger moving sideways over the picture turns the view; moving up and down walks, as scrolling always does. */
+function useLookAround(shared: Shared) {
   useEffect(() => {
-    const size = () => setHeight(window.innerHeight)
+    let from: { x: number; y: number; drag: number; sideways: boolean | null } | null = null
+    const down = (e: PointerEvent) => {
+      shared.touched = performance.now()
+      const target = e.target as HTMLElement
+      if (e.pointerType !== 'touch' || !target.closest('.atrium-canvas, .walk, .panels')) return
+      if (target.closest('a, button, input, select, textarea, .plans')) return
+      from = { x: e.clientX, y: e.clientY, drag: shared.drag, sideways: null }
+    }
+    const move = (e: PointerEvent) => {
+      if (!from || e.pointerType !== 'touch') return
+      shared.touched = performance.now()
+      const dx = e.clientX - from.x
+      if (from.sideways === null && Math.hypot(dx, e.clientY - from.y) > 10) from.sideways = Math.abs(dx) > Math.abs(e.clientY - from.y)
+      if (from.sideways) shared.drag = Math.max(-0.7, Math.min(0.7, from.drag + (dx / window.innerWidth) * 1.5))
+    }
+    const up = () => { from = null }
+    const busy = () => { shared.touched = performance.now() }
+    window.addEventListener('pointerdown', down, { passive: true })
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    window.addEventListener('scroll', busy, { passive: true })
+    return () => {
+      window.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      window.removeEventListener('scroll', busy)
+    }
+  }, [shared])
+}
+
+/** A screen's height that does not change as a phone's address bar slides away. */
+function useSteadyHeight() {
+  const [height, setHeight] = useState(() => window.innerHeight)
+  useEffect(() => {
+    let width = window.innerWidth
+    const size = () => {
+      const touch = window.matchMedia('(pointer: coarse)').matches
+      if (touch && window.innerWidth === width) return
+      width = window.innerWidth
+      setHeight(window.innerHeight)
+    }
     window.addEventListener('resize', size)
     return () => window.removeEventListener('resize', size)
   }, [])
+  return height
+}
+
+export default function LiveHome({ tier, onFail, onPictures }: { tier: LiveTier; onFail: () => void; onPictures: () => void }) {
+  const phone = tier === 'mobile'
+  const shared = useMemo(() => ({ ...makeShared(0), phone }), [phone])
+  const root = useRef<HTMLDivElement>(null)
+  const [ready, setReady] = useState(false)
+  const height = useSteadyHeight()
+  const { view, veil, bar, goTo } = useStory(shared, root, height)
+  usePointer(shared)
+  useLookAround(shared)
 
   // a link such as /#martian opens in that room
   useEffect(() => {
@@ -82,22 +132,22 @@ export default function LiveHome({ tier, onFail }: { tier: LiveTier; onFail: () 
           else high = mid
         }
         const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY
-        window.scrollTo(0, Math.round(top + (u >= END ? LENGTH : low) * window.innerHeight))
+        window.scrollTo(0, Math.round(top + (u >= END ? LENGTH : low) * height))
         window.dispatchEvent(new Event('scroll'))
         requestAnimationFrame(() => { shared.shown = shared.target = u; shared.velocity = 0; window.dispatchEvent(new Event('scroll')) })
       },
     }
     return () => { delete w.__atrium }
-  }, [shared])
+  }, [shared, height])
 
   // a building that never arrives gives way to the pictures
   useEffect(() => {
     if (ready) return
     // only time spent looking counts: a tab opened in the background draws nothing until it is shown
     let waited = 0
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible' && ++waited >= 45) onFail() }, 1000)
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible' && ++waited >= (phone ? 60 : 45)) onFail() }, 1000)
     return () => window.clearInterval(timer)
-  }, [ready, onFail])
+  }, [ready, onFail, phone])
 
   /** Leaving for another page: a short push forward into the room first. */
   const leave = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -111,6 +161,7 @@ export default function LiveHome({ tier, onFail }: { tier: LiveTier; onFail: () 
     const step = (now: number) => {
       const k = Math.min(1, (now - began) / 460)
       shared.dive = k * k
+      shared.touched = now
       if (k < 1) requestAnimationFrame(step)
       else window.location.assign(url.href)
     }
@@ -125,12 +176,12 @@ export default function LiveHome({ tier, onFail }: { tier: LiveTier; onFail: () 
   }, [shared])
 
   const action = (a: Action, i: number) => (
-    <Btn key={a.label} primary={i === 0} href={a.href} onClick={a.to ? () => goTo(at(a.to!)) : undefined}>{a.label}</Btn>
+    <Btn key={a.label} primary={i === 0} href={a.talk ? undefined : a.href} onClick={a.talk ? () => speakWith(a.talk!) : a.to ? () => goTo(at(a.to!)) : undefined}>{a.label}</Btn>
   )
   const accent = ROOMS[view.near]!.accent
 
   return (
-    <div className={`home home--live${ready ? ' is-ready' : ''}${view.atDesk ? ' at-desk' : ''}`} style={{ '--accent': accent } as CSSProperties} onClick={leave}>
+    <div className={`home home--live${phone ? ' home--phone' : ''}${ready ? ' is-ready' : ''}${view.atDesk ? ' at-desk' : ''}`} style={{ '--accent': accent } as CSSProperties} onClick={leave}>
       <a className="skip" href="#start" onClick={(e) => { e.preventDefault(); goTo(END) }}>Skip to the request form</a>
       <Header home onHome={() => goTo(0)} />
 
@@ -146,14 +197,22 @@ export default function LiveHome({ tier, onFail }: { tier: LiveTier; onFail: () 
 
       <main>
         <div className="panels">
-          {ROOMS.slice(0, at('packages')).map((r, i) => (
-            <section key={r.id} className={`panel panel--${r.id}${view.caption === i ? ' is-on' : ''}`} style={{ '--accent': r.accent } as CSSProperties} aria-labelledby={`h-${r.id}`}>
-              {i === 0 ? <h1 id={`h-${r.id}`}>{r.title}</h1> : <h2 id={`h-${r.id}`}>{r.title}</h2>}
-              <p className="panel-text">{r.text}</p>
-              <div className="panel-actions">{r.actions.map(action)}</div>
-              {r.note && <p className="panel-note">{r.note}</p>}
-            </section>
-          ))}
+          {ROOMS.map((r, i) => {
+            if (r.id === 'packages' || r.id === 'start') return null
+            return (
+              <section key={r.id} className={`panel panel--${r.id}${view.caption === i ? ' is-on' : ''}`} style={{ '--accent': r.accent } as CSSProperties} aria-labelledby={`h-${r.id}`}>
+                {i === 0 ? <h1 id={`h-${r.id}`}>{r.title}</h1> : <h2 id={`h-${r.id}`}>{r.title}</h2>}
+                <p className="panel-text">{r.text}</p>
+                {r.id === 'websites' && (
+                  <ul className="panel-demos" aria-label="Demonstration websites">
+                    {DEMOS.map((d) => <li key={d.id}><a href={d.href} style={{ '--accent': d.accent } as CSSProperties}><strong>{d.name}</strong><span>{d.kind}</span></a></li>)}
+                  </ul>
+                )}
+                <div className="panel-actions">{r.actions.map(action)}</div>
+                {r.note && <p className="panel-note">{r.note}</p>}
+              </section>
+            )
+          })}
           <section className={`lounge${view.caption === at('packages') ? ' is-on' : ''}`} aria-labelledby="h-packages">
             <div className="lounge-head">
               <h2 id="h-packages">{ROOMS[at('packages')]!.title}</h2>
@@ -163,7 +222,7 @@ export default function LiveHome({ tier, onFail }: { tier: LiveTier; onFail: () 
                 <Btn href="/pricing.html">Compare packages</Btn>
               </div>
             </div>
-            <Packages onLook={(i) => { shared.plan = i }} />
+            <Packages onLook={(i) => { shared.plan = i; shared.touched = performance.now() }} swipe={phone} />
           </section>
         </div>
 
@@ -194,8 +253,17 @@ export default function LiveHome({ tier, onFail }: { tier: LiveTier; onFail: () 
         </ol>
       </nav>
 
+      {phone && (
+        <div className="stepper">
+          <button type="button" onClick={() => goTo(Math.max(0, view.near - 1))} disabled={view.near === 0} aria-label="Previous room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+          <p aria-live="polite"><strong>{ROOMS[view.near]!.name}</strong><span>{view.near + 1} of {ROOMS.length}</span></p>
+          <button type="button" onClick={() => goTo(Math.min(END, view.near + 1))} disabled={view.near === END} aria-label="Next room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+          <button type="button" className="stepper-plain" onClick={() => { choosePictures(true); onPictures() }}>Pictures only</button>
+        </div>
+      )}
+
       <button type="button" className={`cue${view.caption === 0 ? ' is-on' : ''}`} onClick={() => goTo(1)} tabIndex={view.caption === 0 ? 0 : -1}>
-        <span>Scroll to walk through</span>
+        <span>{phone ? 'Swipe up to walk through' : 'Scroll to walk through'}</span>
         <i aria-hidden="true" />
       </button>
 

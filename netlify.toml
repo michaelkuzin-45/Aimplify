@@ -54,6 +54,8 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # the microphone is for this site alone, and only when a visitor starts a conversation
+    Permissions-Policy = "microphone=(self), camera=(), geolocation=()"
 
 # Hashed build output never changes: cache for a year
 [[headers]]
@@ -83,3 +85,13 @@
   for = "/models/atrium/martian.glb"
   [headers.values]
     Content-Type = "application/json"
+
+[[headers]]
+  for = "/models/showcase/cars.glb"
+  [headers.values]
+    Content-Type = "application/json"
+
+[[redirects]]
+  from = "/showcase"
+  to = "/websites.html#showcase"
+  status = 301

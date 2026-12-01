@@ -3,7 +3,7 @@
  * turn. The wall screen counts them. All of it is example data, and says so.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { plan } from '../assets'
 import { at } from '../story'
@@ -24,6 +24,9 @@ const STAGES: [string, string, number, number][] = [
   ['Follow-up', 'Reminder sent', FOOT, -4.75],
 ]
 const CARD: [number, number] = [1.98, 0.648]
+/** Held upright, the chain runs straight down the middle of the room instead. */
+const COLUMN: [string, string, number, number][] = STAGES.map(([title, detail], i) => [title, detail, 10.45 - i * 0.62, -2])
+const NARROW: [number, number] = [1.66, 0.543]
 /** Seconds the request spends reaching each stage. */
 const STEP = 0.95
 const LAP = STEP * STAGES.length + 0.9
@@ -78,11 +81,11 @@ const wireFragment = /* glsl */ `
 `
 
 /** The wire from one stage to the next, between the facing edges of their cards. */
-function connection(a: [string, string, number, number], b: [string, string, number, number]) {
+function connection(a: [string, string, number, number], b: [string, string, number, number], card: [number, number]) {
   const level = a[2] === b[2]
   const side = Math.sign(b[3] - a[3])
-  const from = level ? new THREE.Vector3(X + 0.02, a[2], a[3] + side * (CARD[0] / 2)) : new THREE.Vector3(X + 0.02, a[2] - CARD[1] / 2, a[3])
-  const to = level ? new THREE.Vector3(X + 0.02, b[2], b[3] - side * (CARD[0] / 2)) : new THREE.Vector3(X + 0.02, b[2] + CARD[1] / 2, b[3])
+  const from = level ? new THREE.Vector3(X + 0.02, a[2], a[3] + side * (card[0] / 2)) : new THREE.Vector3(X + 0.02, a[2] - card[1] / 2, a[3])
+  const to = level ? new THREE.Vector3(X + 0.02, b[2], b[3] - side * (card[0] / 2)) : new THREE.Vector3(X + 0.02, b[2] + card[1] / 2, b[3])
   const geometry = new THREE.TubeGeometry(new THREE.LineCurve3(from, to), 24, 0.022, 6, false)
   const material = new THREE.ShaderMaterial({ uniforms: { head: { value: -1 }, tint: { value: raw(COLOR.teal) } }, vertexShader: wireVertex, fragmentShader: wireFragment, ...additive })
   return { geometry, material }
@@ -104,13 +107,16 @@ const tableFragment = /* glsl */ `
 `
 
 export function Systems({ shared }: { shared: Shared }) {
+  const upright = useThree((s) => s.size.width < s.size.height * 0.9) && shared.phone
+  const card2: [number, number] = upright ? NARROW : CARD
   const built = useMemo(() => {
-    const nodes = STAGES.map(([title, detail, y, z], i) => ({ ...nodeTexture(title, detail, i + 1), y, z }))
-    const wires = STAGES.slice(1).map((b, i) => connection(STAGES[i]!, b))
+    const stages = upright ? COLUMN : STAGES
+    const nodes = stages.map(([title, detail, y, z], i) => ({ ...nodeTexture(title, detail, i + 1), y, z }))
+    const wires = stages.slice(1).map((b, i) => connection(stages[i]!, b, upright ? NARROW : CARD))
     const table = new THREE.ShaderMaterial({ uniforms: { time: { value: 0 }, tint: { value: raw(COLOR.teal) } }, vertexShader: wireVertex, fragmentShader: tableFragment, ...additive })
     const screen = canvasTexture(1260, 540)
     return { nodes, wires, table, screen }
-  }, [])
+  }, [upright])
   useEffect(() => () => {
     for (const n of built.nodes) n.texture.dispose()
     for (const c of built.wires) { c.geometry.dispose(); c.material.dispose() }
@@ -194,7 +200,7 @@ export function Systems({ shared }: { shared: Shared }) {
 
   const card = (n: { texture: THREE.Texture; y: number; z: number }, key: number) => (
     <mesh key={key} position={[X, n.y, n.z]} rotation-y={-Math.PI / 2} renderOrder={7}>
-      <planeGeometry args={CARD} />
+      <planeGeometry args={card2} />
       <meshBasicMaterial map={n.texture} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   )
@@ -202,7 +208,8 @@ export function Systems({ shared }: { shared: Shared }) {
   const table = plan.systems.table
   return (
     <>
-      <mesh position={[s.centre[0]! - 0.045 + 0.0, s.centre[1]!, s.centre[2]!]} rotation-y={-Math.PI / 2}>
+      {/* on an upright phone the chain has the frame to itself */}
+      <mesh visible={!upright} position={[s.centre[0]! - 0.045, s.centre[1]!, s.centre[2]!]} rotation-y={-Math.PI / 2}>
         <planeGeometry args={[s.size[0]!, s.size[1]!]} />
         <meshBasicMaterial map={built.screen.texture} toneMapped={false} color="#d8e4f4" />
       </mesh>
@@ -212,7 +219,7 @@ export function Systems({ shared }: { shared: Shared }) {
         </mesh>
         {built.wires.map((c, i) => <mesh key={i} geometry={c.geometry} material={c.material} renderOrder={6} />)}
         {built.nodes.map((n, i) => card(n, i))}
-        <mesh ref={ring} position={[X + 0.8, (TOP + FOOT) / 2, -1.9]} rotation-y={Math.PI / 2}>
+        <mesh ref={ring} visible={!upright} position={[X + 0.8, (TOP + FOOT) / 2, -1.9]} rotation-y={Math.PI / 2}>
           <torusGeometry args={[1.25, 0.008, 8, 96]} />
           <meshBasicMaterial color={COLOR.teal} toneMapped={false} transparent opacity={0.5} />
         </mesh>

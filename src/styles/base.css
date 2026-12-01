@@ -160,7 +160,7 @@ h1, h2, h3, h4, strong { font-variant-numeric: lining-nums; }
 .desk-card > p { color: var(--pewter); margin: 8px 0 20px; }
 
 /* ------------------------------------------------------------------------------------------- page changes */
-/* (the opt-in itself is written into each page by scripts/make-pages.mjs) */
+/* (the opt-in itself is written into each page by scripts/make-pages.mjs, for Chromium) */
 ::view-transition-group(site-header) { z-index: 2; }
 ::view-transition-old(root) { animation: leave 0.55s cubic-bezier(0.4, 0, 0.2, 1) both; }
 ::view-transition-new(root) { animation: arrive 0.75s var(--out) both; }
@@ -178,3 +178,7 @@ h1, h2, h3, h4, strong { font-variant-numeric: lining-nums; }
 .interest-now strong { color: var(--accent); }
 .interest-change { flex: none; min-height: 40px; padding: 0 6px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 0.92rem; font-weight: 600; }
 .interest fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* while the conversation is on its way */
+.talk-loading, .talk-failed { position: fixed; inset: auto 20px 20px auto; z-index: 90; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: 14px; background: #141116; font-size: 0.95rem; }
+.talk-failed { display: grid; gap: 10px; max-width: 320px; }

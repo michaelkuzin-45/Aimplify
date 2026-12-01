@@ -7,8 +7,14 @@
 | `npm run dev` | Local site at http://localhost:5190 |
 | `npm run build` then `npm run preview` | The production build at http://localhost:4190 |
 | `npm run typecheck` | TypeScript only |
+| `npm test` | Facts that must stay true: countdown date, prices, agent IDs, sitemap, pictures |
+| `npm run test:e2e` | Browser tests against the preview server (pages, tour, demos, forms, conversations) |
 
-Add `?tier=full`, `?tier=lite` or `?tier=static` to the homepage address to force an experience.
+Browser tests use the installed Chrome. For WebKit (Safari's engine): `npx playwright-core install webkit`, then
+`ENGINE=webkit node tests/e2e/site.mjs <address>`. WebKit refuses port 4190, so serve the build elsewhere
+(`npx vite preview --port 4291`). Form tests intercept the form service; nothing is sent.
+
+Add `?tier=full|lite|mobile|static` to the homepage address to force an experience.
 
 ## Publishing
 
@@ -18,52 +24,80 @@ commit and push.
 
 ## The experiences
 
-- **full** (desktop): live 3D walk with floor reflections; live consultation suite on the pricing and package pages.
-- **lite** (tablets, narrow windows): live walk with half-size light pictures and no reflections; pictures elsewhere.
-- **static** (phones, reduced motion, save-data, no WebGL2, or a 3D failure): one rendered picture per room with the
-  same words, packages and form. No 3D is downloaded.
+| Tier | Who gets it | What it draws |
+|---|---|---|
+| `full` | computers | the walk with floor reflections; live suite on pricing and package pages |
+| `lite` | tablets, narrow windows | the walk with half-size light pictures, no reflections |
+| `mobile` | phones | the walk with its own camera positions and lenses, touch look-around, fewer particles, lower resolution, frames only while something moves quickly or at 30 per second at rest; rooms drawn live on inner pages |
+| `static` | reduced motion, save-data, 2G, very low memory, weak or no WebGL 2, "Pictures only", or a 3D failure | one rendered picture per room with the same words, packages and form |
+
+Words, navigation, prices and the form are ordinary HTML and do not wait for any 3D.
 
 ## Pages
 
 `/`, `/websites.html`, `/ai-receptionist.html`, `/automation.html`, `/pricing.html`, `/packages/care`,
-`/packages/care-plus`, `/packages/concierge`, `/games.html` (FRONTLINE), `/start.html`, `/404.html`. The previous
-site's addresses are redirected in `netlify.toml`.
+`/packages/care-plus`, `/packages/concierge`, `/games.html` (FRONTLINE), `/games/technology`, `/showcase/maraval`,
+`/showcase/kestrel`, `/showcase/halden`, `/start.html`, `/privacy.html`, `/404.html`. The previous site's addresses
+are redirected in `netlify.toml`.
 
 ## Where things live
 
 | To change | Edit |
 |---|---|
-| Room headlines, buttons, colours | `src/content/rooms.ts` |
-| Monthly packages, comparison table, website price range | `src/content/packages.ts` (the range and prices also appear in `rooms.ts` and `scripts/make-pages.mjs`) |
-| Camera route, scroll pacing, framing | `src/atrium/story.ts` |
-| A room's moving parts (chandelier, screens, Martian, automation chain, suite displays) | `src/atrium/scene/` |
-| Inner pages | `src/pages/` |
-| The two live AI demos (agent IDs) | `src/components/AiDemos.tsx` |
+| Room headlines, buttons, colours | `src/content/rooms.ts` (order: `src/atrium/chapters.ts`) |
+| Monthly packages, comparison table, website price range | `src/content/packages.ts` (also `rooms.ts` and `scripts/make-pages.mjs`) |
+| Camera routes (computer and phone), scroll pacing, framing | `src/atrium/story.ts` |
+| A room's moving parts | `src/atrium/scene/` |
+| The two assistants: agent IDs, wording, consent text | `src/voice/agents.ts` |
+| The conversation window | `src/voice/Console.tsx`, `src/voice/voice.css` |
+| Martian Nova | `src/nova/` |
+| Demonstration websites | `src/showcase/<name>/`, list in `src/content/showcase.ts` |
+| FRONTLINE words and date | `src/pages/GamesPage.tsx`, `src/content/frontline.ts` |
+| 3D technology demonstration | `src/tech/` |
+| Privacy notice | `src/pages/PrivacyPage.tsx` |
 | Request form and where it is sent | `src/components/RequestForm.tsx`, `src/lib/submit.ts` |
-| Page titles, descriptions and addresses | `scripts/make-pages.mjs`, then `npm run pages` |
+| Page titles, descriptions and addresses | `scripts/make-pages.mjs`, then `npm run pages`; `public/sitemap.xml` |
 
-## Rebuilding the pictures and the building
+## The assistants
+
+Conversations run inside the site through ElevenLabs' React SDK (`@elevenlabs/react`) using each agent's public ID;
+no key is in the code. Each agent has its own allow-list of web addresses in the ElevenLabs dashboard, so live
+conversations work on aimplify.one and are refused from localhost and preview addresses. Tests use a stand-in service;
+check real conversations on the live site. The microphone is requested only after the visitor presses a start button.
+
+## Rebuilding pictures and models
 
 The building is generated by script (`scripts/blender/atrium/`) and lit in Blender 5.1. Its measurements are shared
 with the website through `src/atrium/plan.json`.
 
-1. `npm run fonts` (once), then `scripts/blender/atrium/run.sh`: builds and lights the building. This takes a few
-   hours on a computer without a graphics card (`SAMPLES=` sets the quality, 28 by default).
+1. `npm run fonts` (once), then `scripts/blender/atrium/run.sh`: builds and lights the building. This takes about an
+   hour or more on a computer without a graphics card (`SAMPLES=` sets the quality).
 2. Martian: `blender -b <martian_concept_B.blend> --python scripts/blender/atrium/martian.py -- blender/atrium/martian-raw.glb`
-3. `npm run atrium`: packs the building, the suite (downloaded separately) and Martian into `public/models/atrium`
-   and writes `src/atrium/atrium.generated.json`.
-4. With `npm run dev` running: `npm run stills` (room and suite pictures).
-5. `npm run screens`: the concept websites on the gallery screens.
+3. `npm run atrium`: packs the building, the suite and Martian into `public/models/atrium`.
+4. Demonstration cars (original designs): `blender -b --factory-startup --python scripts/blender/showcase/cars.py`,
+   then `npm run cars`. A packed model keeps its size and offset on each node: hold a node in a group to move it.
+5. With `npm run dev` running: `npm run screens` (pictures of the demonstration sites, including the atrium's screens),
+   then `npm run stills` (room and suite pictures).
 
 `/blender/` holds the large working files and is not committed.
 
 ## Rules kept in the copy
 
-- Every business on screen is invented and labelled as a concept or sample. Dashboard figures say "Example data".
-- Martian is the approved concept model. It floats only; it is not rigged or animated.
+- Every business on screen is invented and labelled as a concept or demonstration. Demonstration forms send nothing.
+  Dashboard figures say "Example data".
+- Martian is the approved concept model. Its parts move on pivots; its shape is unchanged. Its glass panels show a
+  sample conversation and say so.
+- Martian Nova: name, "The Next Generation of Martian AI", "Coming 2027". No abilities, no demonstration.
 - Packages promise no unlimited work, response times or results. Choosing one sends an inquiry; nothing is billed.
-- FRONTLINE: only what the December 1, 2026 report supports. In development, working title, single-player target
-  March 25, 2027 subject to change, multiplayer not developed, combat warning. Diagrams are labelled as illustrations;
-  there is no gameplay footage.
+- FRONTLINE: in development, working title, target single-player release March 25, 2027 (countdown to 00:00 US
+  Eastern) subject to change, multiplayer planned for later in 2027 and not playable, combat warning. Its artwork is
+  labelled as concept art. The 3D technology scene is AimPlify's own and is labelled as not FRONTLINE gameplay.
+- Assistants are described as AI, with ElevenLabs named as the voice technology provider.
 - Prices are "typically" for websites. No testimonials.
 - The form shows success only when the form service accepts the request.
+
+## Known limits
+
+- Chrome-family browsers get the animated hand-over between pages; others change page plainly (Playwright's WebKit
+  crashes on cross-page transitions).
+- The 3D technology page downloads about 1.7 MB (compressed) of physics engine when opened.

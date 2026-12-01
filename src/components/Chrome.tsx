@@ -68,6 +68,7 @@ export function Footer() {
       <nav aria-label="Footer">
         {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
         <a href="/start.html">Start a project</a>
+        <a href="/privacy.html">Privacy</a>
       </nav>
       <p className="foot-fine">© 2026 AimPlify. The building shown on this site is a concept made for the website, not a real place.</p>
     </footer>

@@ -8,20 +8,25 @@ import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { plan, screenUrl } from '../assets'
 import { COLOR } from '@/content/rooms'
+import { demoById, type Demo } from '@/content/showcase'
 import { BODY, DISPLAY, canvasTexture } from './fx'
 
+type DemoId = Demo['id']
 const TURN: Record<string, number> = { '+x': Math.PI / 2, '-x': -Math.PI / 2, '+z': 0, '-z': Math.PI }
 const OUT: Record<string, [number, number]> = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] }
 
 export const SCREEN_NAMES: Record<string, string> = {
-  main: 'Boutique hotel, concept design',
-  n1: 'Car rental, concept design',
-  n2: 'Accounting firm, concept design',
-  s1: 'Landscaping, concept design',
-  s2: 'On every phone, concept design',
-  m1: 'On a phone, concept design',
-  m2: 'On a phone, concept design',
+  main: 'Open Maraval, demonstration',
+  n1: 'Open Kestrel, demonstration',
+  n2: 'Open Halden, demonstration',
+  s1: 'Open Halden, demonstration',
+  s2: 'Open Maraval, demonstration',
+  m1: 'Maraval on a phone',
+  m2: 'Kestrel on a phone',
 }
+
+/** Which demonstration site each screen shows, and so opens. */
+const OPENS: Record<string, DemoId> = { main: 'maraval', n1: 'kestrel', n2: 'halden', s1: 'halden', s2: 'maraval', m1: 'maraval', m2: 'kestrel' }
 
 function Screen({ s, texture, index }: { s: (typeof plan.gallery.screens)[number]; texture: THREE.Texture; index: number }) {
   const [w, h] = s.size as [number, number]
@@ -66,7 +71,11 @@ function Screen({ s, texture, index }: { s: (typeof plan.gallery.screens)[number
   const labelWidth = w < 2 ? 1.8 : Math.min(w * 0.62, 2.7)
   return (
     <group position={[s.centre[0]! - dx * 0.045, s.centre[1]!, s.centre[2]! - dz * 0.045]} rotation-y={TURN[s.facing]}>
-      <mesh>
+      <mesh
+        onClick={(e) => { if (e.delta < 8) { e.stopPropagation(); window.location.assign(demoById(OPENS[s.id]!).href) } }}
+        onPointerOver={() => { document.body.style.cursor = 'pointer' }}
+        onPointerOut={() => { document.body.style.cursor = '' }}
+      >
         <planeGeometry args={[w, h]} />
         <meshBasicMaterial map={built.map} toneMapped={false} color="#e4e8f0" />
       </mesh>

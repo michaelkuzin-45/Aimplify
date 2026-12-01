@@ -1,105 +1,93 @@
 /**
- * FRONTLINE, described only as far as it is known: a report dated December 1, 2026, drawn from a direct look at the
- * November 19 source and from development logs for the newest work. No footage, screenshots or performance claims.
+ * FRONTLINE, announced. Only what is settled is said: the setting, that it is in development, the target date and that
+ * multiplayer is meant to follow. Nothing here is gameplay footage.
  */
+import { useEffect, useState } from 'react'
 import { Btn } from '@/components/Chrome'
-import { Architecture, Clocks, Forest } from '@/components/frontline/Diagrams'
+import { Horizon } from '@/components/frontline/Horizon'
 import { COLOR } from '@/content/rooms'
-import { Band, Close, Facts, Hero, Page } from './shared'
+import { RELEASE_DAY, TARGET, timeLeft } from '@/content/frontline'
+import { Band, Close, Page } from './shared'
 
-const STACK = ['TypeScript', 'Vite', 'Three.js', 'WebGL', 'Rapier (WebAssembly physics)']
+function Countdown() {
+  const [left, setLeft] = useState(() => timeLeft(Date.now()))
+  useEffect(() => {
+    const tick = window.setInterval(() => setLeft(timeLeft(Date.now())), 1000)
+    return () => window.clearInterval(tick)
+  }, [])
+  const units: [string, number][] = [['Days', left.days], ['Hours', left.hours], ['Minutes', left.minutes], ['Seconds', left.seconds]]
+  return (
+    <div className="countdown">
+      <h2 id="countdown-h">Countdown to Target Release</h2>
+      {left.reached ? (
+        <p className="countdown-reached">The target date, {RELEASE_DAY}, has arrived.</p>
+      ) : (
+        <>
+          {/* the figures change every second, so they are not announced; the sentence after them is */}
+          <ol aria-hidden="true">
+            {units.map(([name, n]) => <li key={name}><strong>{String(n).padStart(2, '0')}</strong><span>{name}</span></li>)}
+          </ol>
+          <p className="sr-only">{left.days} days until the target release.</p>
+        </>
+      )}
+      <p><time dateTime={TARGET}>{RELEASE_DAY}</time>, 12:00 a.m. US Eastern time. Target date subject to change.</p>
+    </div>
+  )
+}
 
 export function GamesPage() {
   return (
     <Page accent={COLOR.steel}>
-      <Hero room="games" title="FRONTLINE" text="A tactical first-person war game for the web browser, in development at AimPlify Games. FRONTLINE is a working title.">
-        <Btn primary href="#technology">Explore the 3D Technology</Btn>
-        <Btn href="#overview">Game overview</Btn>
-      </Hero>
-
-      <section className="status-bar" aria-label="Release information">
-        <div><strong>In development</strong><span>Working title</span></div>
-        <div><strong>Single-player target: March 25, 2027</strong><span>Subject to change</span></div>
-        <div><strong>Multiplayer</strong><span>Planned, not yet developed</span></div>
-        <div><strong>Content</strong><span>Contains simulated combat and violence</span></div>
+      <section className="announce" aria-labelledby="fl-h">
+        <Horizon />
+        <div className="announce-words">
+          <p className="announce-lead">A New Battlefield Arrives in 2027</p>
+          <h1 id="fl-h">FRONTLINE</h1>
+          <p className="announce-sub">An immersive tactical battlefield built for the browser.</p>
+          <p className="announce-state"><strong>In Development</strong><span>Working title. Not yet released.</span></p>
+          <div className="panel-actions">
+            <Btn primary href="/games/technology">Explore 3D Technology</Btn>
+            <Btn href="#development">Development status</Btn>
+          </div>
+        </div>
+        <p className="announce-art">Concept artwork, not gameplay.</p>
       </section>
 
-      <Band id="overview" title="A border conflict, seen from the ranks" intro="A fictional war between the Orlan Republic and the Dravnian Federation. You play Rook, a rookie soldier in a small squad.">
-        <Facts items={[
-          ['Perspective', 'First person, with an emphasis on tactics.'],
-          ['Setting', 'Fictional. The countries, people and conflict are invented.'],
-          ['Platform', 'Built to run in a web browser.'],
-        ]} />
-      </Band>
+      <section className="release" aria-labelledby="countdown-h">
+        <Countdown />
+      </section>
 
-      <Band id="campaign" title="Campaign" intro="Development logs report the following. It may change before release.">
-        <Facts items={[
-          ['Missions', 'A 12-mission campaign.'],
-          ['Combat', 'Tactical combat alongside a small squad.'],
-          ['Battlefield', 'Vehicles, drones, artillery and destructible environments.'],
-          ['Conduct', 'A system that tracks conduct and affects the ending.'],
-        ]} />
-        <div className="chips-list">
+      <Band id="world" title="A border war, seen from the ranks" intro="A fictional conflict between the Orlan Republic and the Dravnian Federation. You play Rook, a rookie soldier in a small squad, seen in first person." />
+
+      <Band id="technology" wide title="Built for a living battlefield" intro="These are the kinds of systems real-time 3D makes possible in a browser. Try them in our own demonstration scene.">
+        <ul className="outcomes">
+          <li><h3>Living Environments</h3><p>Dynamic worlds that respond to movement, light and changing conditions.</p></li>
+          <li><h3>Real-Time Simulation</h3><p>Interactive systems that react as the action unfolds.</p></li>
+          <li><h3>Intelligent Environments</h3><p>Simulated characters, moving vehicles and responsive surroundings.</p></li>
+          <li><h3>Physics and Destruction</h3><p>Objects and environments that respond to simulated forces.</p></li>
+        </ul>
+        <div className="demo-door">
           <div>
-            <h3>Reported endings</h3>
-            <ul>{['Honor', 'Hard War', 'Ruthless'].map((e) => <li key={e}>{e}</li>)}</ul>
+            <h3>The 3D technology demonstration</h3>
+            <p>Move the sun, send out a drone and set off a charge. It is an AimPlify demonstration built for this site, not FRONTLINE gameplay.</p>
           </div>
-          <div>
-            <h3>Reported modes</h3>
-            <ul>{['Campaign', 'Command Center', 'The Crossing', 'Skirmish'].map((e) => <li key={e}>{e}</li>)}</ul>
-          </div>
+          <Btn primary href="/games/technology">Explore 3D Technology</Btn>
         </div>
       </Band>
 
-      <Band id="weather" wide title="Seasons, weather and light" intro="The outdoor world is built from rules: batched forest rendering, wind shaders, seasonal weather and dynamic lighting.">
-        <Forest />
-      </Band>
-
-      <Band id="technology" wide title="The 3D technology" intro="How the game is put together, from the report on its source and development logs.">
-        <ul className="stack" aria-label="Built with">{STACK.map((s) => <li key={s}>{s}</li>)}</ul>
-        <Architecture />
-      </Band>
-
-      <Band id="simulation" wide title="Physics and simulation" intro="The world advances in fixed steps, apart from the drawing of it. Players and AI act through the same input commands, and the game state can be saved as data.">
-        <Clocks />
-        <Facts items={[
-          ['Fixed 60 Hz', 'The simulation moves forward in equal steps, 60 for every second of game time.'],
-          ['Deterministic', 'Designed so the same starting state and the same inputs give the same result.'],
-          ['Shared commands', 'Player and AI soldiers are driven through one set of inputs.'],
-          ['Serializable state', 'The state of the game can be written out as data and read back.'],
-          ['Rapier', 'Physics from the Rapier engine, running as WebAssembly.'],
-        ]} />
-      </Band>
-
-      <Band id="rendering" title="Procedural environments">
-        <Facts items={[
-          ['Generated scenery', 'Environments built procedurally rather than placed piece by piece.'],
-          ['Batched forests', 'Many trees drawn in groups to keep the work manageable.'],
-          ['Wind', 'Shaders move foliage in the wind.'],
-          ['Sound', 'Procedural audio generated by the game.'],
-          ['Adaptive quality', 'Settings that adjust to the computer. Real-world performance has not been verified.'],
-        ]} />
-      </Band>
-
-      <Band id="status" title="Development status" intro="Details prepared December 1, 2026.">
-        <Facts items={[
-          ['Tests', 'The latest development logs report 33 passing headless test suites.'],
-          ['What was checked', 'A November 19 source snapshot was inspected directly.'],
-          ['What comes from logs', 'The newest (v28) work is described from coding-agent development logs.'],
-          ['Not yet verified', 'Gameplay quality and performance on real computers.'],
-        ]} />
-      </Band>
-
-      <Band id="roadmap" title="Roadmap">
+      <Band id="development" title="Currently in Development" intro="FRONTLINE is an ongoing game project. We're developing its gameplay, environments, systems and visual experience.">
         <ol className="roadmap">
-          <li className="is-now"><h3>Now</h3><p>Single-player development.</p></li>
-          <li><h3>Target: March 25, 2027</h3><p>Single-player release target, subject to change.</p></li>
-          <li><h3>Later</h3><p>Multiplayer is planned. It has not been developed.</p></li>
+          <li className="is-now">
+            <h3>Now</h3>
+            <ul>{['Gameplay development', '3D environments', 'AI systems', 'Performance optimization', 'Testing and refinement'].map((x) => <li key={x}>{x}</li>)}</ul>
+          </li>
+          <li><h3>2027</h3><p>Target single-player release March 25, subject to change.</p></li>
+          <li><h3>Later in 2027</h3><p>Multiplayer planned. It is not playable today.</p></li>
         </ol>
-        <p className="limits">No gameplay images are shown here yet. Everything pictured on this page and in the atrium is an illustration; real captures will be added once they are verified.</p>
+        <p className="limits">FRONTLINE is a war game and will contain simulated combat and violence.</p>
       </Band>
 
-      <Close title="See how it is built." text="The architecture, the simulation clock and the forest illustration." href="#technology" label="Explore the 3D Technology" second={{ label: 'Back to the atrium', href: '/#games' }} />
+      <Close title="See real-time 3D at work." text="A short, hands-on demonstration that runs on this page's own site." href="/games/technology" label="Explore 3D Technology" second={{ label: 'Back to the atrium', href: '/#games' }} />
     </Page>
   )
 }

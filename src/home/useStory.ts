@@ -19,7 +19,9 @@ export interface View {
   atDesk: boolean
 }
 
-export function useStory(shared: Shared, root: React.RefObject<HTMLElement | null>) {
+export function useStory(shared: Shared, root: React.RefObject<HTMLElement | null>, height: number) {
+  const unit = useRef(height)
+  unit.current = height
   const [view, setView] = useState<View>({ caption: 0, near: 0, atDesk: false })
   const [veil, setVeil] = useState(false)
   const bar = useRef<HTMLDivElement>(null)
@@ -48,7 +50,7 @@ export function useStory(shared: Shared, root: React.RefObject<HTMLElement | nul
     }
     read.current = () => {
       const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY
-      const screens = Math.max(0, window.scrollY - top) / window.innerHeight
+      const screens = Math.max(0, window.scrollY - top) / unit.current
       shared.target = screens >= LENGTH - 0.002 ? END : Math.min(END, uAtScroll(screens))
       if (!frame) frame = requestAnimationFrame(tick)
     }
@@ -69,7 +71,7 @@ export function useStory(shared: Shared, root: React.RefObject<HTMLElement | nul
 
   const yFor = useCallback((chapter: number) => {
     const top = (root.current?.getBoundingClientRect().top ?? 0) + window.scrollY
-    return Math.round(top + (chapter >= END ? LENGTH : scrollOfChapter(chapter)) * window.innerHeight)
+    return Math.round(top + (chapter >= END ? LENGTH : scrollOfChapter(chapter)) * unit.current)
   }, [root])
 
   const goTo = useCallback((chapter: number) => {

@@ -26,7 +26,8 @@ const url = (file: string) => `${import.meta.env.BASE_URL}models/atrium/${file}?
 export type Part = 'walk' | 'suite'
 
 export function atriumAssets(tier: LiveTier, part: Part = 'walk') {
-  const small = tier === 'lite' ? '_s' : ''
+  // tablets and phones take the half-size light pictures: a quarter of the memory and well under half the download
+  const small = tier === 'full' ? '' : '_s'
   const maps = Object.entries(generated.areas as unknown as Record<string, Record<string, number>>)
     .filter(([area]) => (area === 'suite') === (part === 'suite'))
     .flatMap(([area, kinds]) => Object.entries(kinds).map(([kind, scale]) => ({ group: `${area}.${kind}`, scale, url: url(`lm_${area}_${kind}${small}.webp`) })))

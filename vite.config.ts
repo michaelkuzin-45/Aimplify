@@ -7,7 +7,8 @@ import react from '@vitejs/plugin-react'
 // ships as real HTML with its own title/meta and supports cross-document view transitions.
 // The old site's addresses (services, area, order, contact) are redirected in netlify.toml.
 const root = fileURLToPath(new URL('.', import.meta.url))
-const pages = [...readdirSync(root), ...readdirSync(new URL('./packages', import.meta.url)).map((f) => `packages/${f}`)].filter((f) => f.endsWith('.html'))
+const folder = (name: string) => readdirSync(new URL(`./${name}`, import.meta.url)).map((f) => `${name}/${f}`)
+const pages = [...readdirSync(root), ...['packages', 'showcase', 'games'].flatMap(folder)].filter((f) => f.endsWith('.html'))
 const input = Object.fromEntries(pages.map((f) => [f.replace('.html', ''), fileURLToPath(new URL(f, import.meta.url))]))
 
 export default defineConfig({

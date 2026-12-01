@@ -16,6 +16,12 @@ export interface Shared extends Playhead {
   nudge: number
   /** The same, upward (share of height), where the words sit along the foot of the picture. */
   rise: number
+  /** Drawing for a phone: its own camera route and lighter scene. */
+  phone: boolean
+  /** How far a finger has turned the view sideways (radians). */
+  drag: number
+  /** Time (ms) of the last touch or scroll, so a still phone can draw less often. */
+  touched: number
 }
 
-export const makeShared = (u = 0): Shared => ({ target: u, shown: u, velocity: 0, px: 0, py: 0, plan: -1, dive: 0, nudge: 0, rise: 0 })
+export const makeShared = (u = 0): Shared => ({ target: u, shown: u, velocity: 0, px: 0, py: 0, plan: -1, dive: 0, nudge: 0, rise: 0, phone: false, drag: 0, touched: 0 })
