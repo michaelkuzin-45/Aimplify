@@ -66,3 +66,21 @@
   for = "/models/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# said to be what they are, so that Netlify compresses them on the way (they shrink to about half)
+[[headers]]
+  for = "/models/atrium/building.glb"
+  [headers.values]
+    Content-Type = "model/gltf-binary"
+
+# said to be what they are, so that Netlify compresses them on the way (they shrink to about half)
+[[headers]]
+  for = "/models/atrium/suite.glb"
+  [headers.values]
+    Content-Type = "model/gltf-binary"
+
+# said to be what they are, so that Netlify compresses them on the way (they shrink to about half)
+[[headers]]
+  for = "/models/atrium/martian.glb"
+  [headers.values]
+    Content-Type = "model/gltf-binary"
