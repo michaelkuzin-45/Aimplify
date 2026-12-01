@@ -342,7 +342,7 @@
   .tl-line { bottom: 10%; height: auto; }
   .tl-fill { height: calc(var(--y) - 8%); width: 3px; }
   .tl-dot, .tl-now { left: 19.5px; top: var(--y); margin-top: -11px; }
-  .tl-now b { left: 34px; bottom: 50%; translate: 0 50%; }
+  .tl-now b { display: none; }
   .tl-cards { grid-column: 2; grid-template-columns: 1fr; }
   .tl-note { grid-column: 1 / -1; }
 }
