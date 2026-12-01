@@ -67,19 +67,18 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# said to be what they are, so that Netlify compresses them on the way (they shrink to about half)
+# Netlify only compresses types it knows to be compressible. The 3D files are binary, but sent under this type
+# they travel at under half the size; the page reads them as bytes, whatever they are called.
 [[headers]]
   for = "/models/atrium/building.glb"
   [headers.values]
-    Content-Type = "model/gltf+json"
+    Content-Type = "application/json"
 
-# said to be what they are, so that Netlify compresses them on the way (they shrink to about half)
 [[headers]]
   for = "/models/atrium/suite.glb"
   [headers.values]
-    Content-Type = "application/wasm"
+    Content-Type = "application/json"
 
-# said to be what they are, so that Netlify compresses them on the way (they shrink to about half)
 [[headers]]
   for = "/models/atrium/martian.glb"
   [headers.values]
