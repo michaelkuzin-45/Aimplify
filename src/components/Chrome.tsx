@@ -1,8 +1,8 @@
 /** The parts every page shares: header, footer, buttons. */
 import { useEffect, useState, type ReactNode } from 'react'
 
-export const NAV = [
-  { label: 'Websites', href: '/websites.html' },
+export const NAV: { label: string; href: string; children?: { label: string; href: string }[] }[] = [
+  { label: 'Websites', href: '/websites.html', children: [{ label: 'Luxury Automotive demo', href: '/websites/automotive' }, { label: 'Home Services demo', href: '/websites/home-services' }, { label: 'E-Commerce demo', href: '/websites/ecommerce' }] },
   { label: 'Martian AI', href: '/ai-receptionist.html' },
   { label: 'Automation', href: '/automation.html' },
   { label: 'Pricing', href: '/pricing.html' },
@@ -22,7 +22,7 @@ export function Mark() {
 export function Header({ home = false, onHome, startHref = '/start.html' }: { home?: boolean; onHome?: () => void; startHref?: string }) {
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(false)
-  const path = window.location.pathname.startsWith('/packages/') ? '/pricing.html' : window.location.pathname.replace(/^(\/[a-z-]+)$/, '$1.html')
+  const path = window.location.pathname.startsWith('/packages/') ? '/pricing.html' : window.location.pathname.startsWith('/websites/') ? '/websites.html' : window.location.pathname.replace(/^(\/[a-z-]+)$/, '$1.html')
   useEffect(() => {
     if (home) return
     const read = () => setSolid(window.scrollY > 40)
@@ -47,7 +47,12 @@ export function Header({ home = false, onHome, startHref = '/start.html' }: { ho
         <span>AimPlify</span>
       </a>
       <nav id="site-nav" aria-label="Main">
-        {NAV.map((n) => <a key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+        {NAV.map((n) => n.children ? (
+          <div key={n.href} className="nav-group">
+            <a href={n.href} aria-current={path === n.href ? 'page' : undefined} aria-haspopup="true">{n.label}</a>
+            <ul className="nav-sub" aria-label={`${n.label} demonstrations`}>{n.children.map((c) => <li key={c.href}><a href={c.href}>{c.label}</a></li>)}</ul>
+          </div>
+        ) : <a key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
       </nav>
       <a className="btn btn--primary btn--small head-start" href={startHref} aria-label="Start a project">Start<span className="head-start-more">&nbsp;a project</span></a>
       <button type="button" className="burger" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)}>

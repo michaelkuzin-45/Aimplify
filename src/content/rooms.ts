@@ -76,17 +76,17 @@ export const ROOMS: RoomCopy[] = [
   },
   {
     id: 'games', name: 'FRONTLINE', accent: COLOR.steel,
-    title: 'A new battlefield arrives in 2027.',
-    text: 'FRONTLINE: an immersive tactical battlefield built for the browser. In development.',
-    actions: [{ label: 'Discover FRONTLINE', href: '/games.html' }, { label: 'Explore 3D Technology', href: '/games/technology' }],
-    note: 'Working title. Target date subject to change. Contains simulated combat and violence.',
+    title: 'A New Era of Tactical Combat.',
+    text: 'FRONTLINE is an upcoming browser-based tactical combat game, in development. Single-player target: March 25, 2027.',
+    actions: [{ label: 'Enter the FRONTLINE showroom', href: '/games.html' }],
+    note: 'Target date subject to change. Multiplayer planned for later in 2027.',
   },
   {
     id: 'websites', name: 'Websites', accent: COLOR.cyan,
     title: 'Websites you can step into.',
-    text: 'Open three live demonstration sites, each with its own style, then picture yours. Projects are typically $1,000 to $5,000.',
+    text: 'Open three complete demonstration websites, each with its own industry, design and automation example. Projects are typically $1,000 to $5,000.',
     actions: [{ label: 'Open the showroom', href: '/websites.html' }, { label: 'Start your project', href: '/start.html?need=website' }],
-    note: 'Demonstration sites for invented businesses. Select a screen to open one.',
+    note: 'Conceptual demonstrations, not client work. Select a screen to open one.',
   },
   {
     id: 'packages', name: 'Packages', accent: COLOR.champagne,

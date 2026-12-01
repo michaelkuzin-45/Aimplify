@@ -36,8 +36,8 @@ Words, navigation, prices and the form are ordinary HTML and do not wait for any
 ## Pages
 
 `/`, `/websites.html`, `/ai-receptionist.html`, `/automation.html`, `/pricing.html`, `/packages/care`,
-`/packages/care-plus`, `/packages/concierge`, `/games.html` (FRONTLINE), `/games/technology`, `/showcase/maraval`,
-`/showcase/kestrel`, `/showcase/halden`, `/start.html`, `/privacy.html`, `/404.html`. The previous site's addresses
+`/packages/care-plus`, `/packages/concierge`, `/games.html` (FRONTLINE), `/websites/automotive`,
+`/websites/home-services`, `/websites/ecommerce`, `/start.html`, `/privacy.html`, `/404.html`. The previous site's addresses
 are redirected in `netlify.toml`.
 
 ## Where things live
@@ -51,9 +51,9 @@ are redirected in `netlify.toml`.
 | The two assistants: agent IDs, wording, consent text | `src/voice/agents.ts` |
 | The conversation window | `src/voice/Console.tsx`, `src/voice/voice.css` |
 | Martian Nova | `src/nova/` |
-| Demonstration websites | `src/showcase/<name>/`, list in `src/content/showcase.ts` |
-| FRONTLINE words and date | `src/pages/GamesPage.tsx`, `src/content/frontline.ts` |
-| 3D technology demonstration | `src/tech/` |
+| Demonstration websites | `src/websites/<automotive|home-services|ecommerce>/`, shared parts in `src/websites/shared/`, list in `src/content/showcase.ts` |
+| FRONTLINE words, countdown, timeline | `src/pages/GamesPage.tsx`, `src/frontline/Hero.tsx`, `src/content/frontline.ts` |
+| FRONTLINE 3D showroom and the concept scene on its monitors | `src/frontline/Showroom.tsx`, `src/frontline/gameView.ts` |
 | Privacy notice | `src/pages/PrivacyPage.tsx` |
 | Request form and where it is sent | `src/components/RequestForm.tsx`, `src/lib/submit.ts` |
 | Page titles, descriptions and addresses | `scripts/make-pages.mjs`, then `npm run pages`; `public/sitemap.xml` |
@@ -76,8 +76,9 @@ with the website through `src/atrium/plan.json`.
 3. `npm run atrium`: packs the building, the suite and Martian into `public/models/atrium`.
 4. Demonstration cars (original designs): `blender -b --factory-startup --python scripts/blender/showcase/cars.py`,
    then `npm run cars`. A packed model keeps its size and offset on each node: hold a node in a group to move it.
-5. With `npm run dev` running: `npm run screens` (pictures of the demonstration sites, including the atrium's screens),
-   then `npm run stills` (room and suite pictures).
+5. With `npm run dev` running: `npm run website-images` (the rental cars and speaker pictures, drawn by the sites' own 3D),
+   `npm run screens` (the demonstration sites, including the atrium's screens), `npm run stills` (room and suite
+   pictures) and `npm run frontline-stills` (the FRONTLINE showroom).
 
 `/blender/` holds the large working files and is not committed.
 
@@ -89,9 +90,10 @@ with the website through `src/atrium/plan.json`.
   sample conversation and say so.
 - Martian Nova: name, "The Next Generation of Martian AI", "Coming 2027". No abilities, no demonstration.
 - Packages promise no unlimited work, response times or results. Choosing one sends an inquiry; nothing is billed.
-- FRONTLINE: in development, working title, target single-player release March 25, 2027 (countdown to 00:00 US
-  Eastern) subject to change, multiplayer planned for later in 2027 and not playable, combat warning. Its artwork is
-  labelled as concept art. The 3D technology scene is AimPlify's own and is labelled as not FRONTLINE gameplay.
+- FRONTLINE: in development, target single-player release March 25, 2027 (countdown to 00:00 US Eastern, from the
+  documented start December 1, 2026) subject to change, multiplayer planned for later in 2027 and not playable. The
+  showroom's monitors show an original concept visualization and say so. The timeline marker is calendar progress, never
+  a completion percentage. No violence wording in the marketing copy.
 - Assistants are described as AI, with ElevenLabs named as the voice technology provider.
 - Prices are "typically" for websites. No testimonials.
 - The form shows success only when the form service accepts the request.
@@ -100,4 +102,3 @@ with the website through `src/atrium/plan.json`.
 
 - Chrome-family browsers get the animated hand-over between pages; others change page plainly (Playwright's WebKit
   crashes on cross-page transitions).
-- The 3D technology page downloads about 1.7 MB (compressed) of physics engine when opened.

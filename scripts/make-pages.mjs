@@ -12,9 +12,9 @@ const packages = [
 ]
 
 const demos = [
-  { id: 'maraval', name: 'Maraval', colour: '#0a0a0c', desc: 'Maraval is an AimPlify website demonstration: a cinematic 3D showroom for an invented exotic car house.' },
-  { id: 'kestrel', name: 'Kestrel Motorworks', colour: '#12222e', desc: 'Kestrel Motorworks is an AimPlify website demonstration: an invented performance workshop with interactive 3D machinery.' },
-  { id: 'halden', name: 'Halden Studio', colour: '#e9e6df', desc: 'Halden Studio is an AimPlify website demonstration: an invented architecture practice with an interactive house model.' },
+  { id: 'automotive', name: 'Luxury Automotive Website Demo', colour: '#0a0a0c', desc: 'A conceptual AimPlify website demonstration: a premium exotic car rental site with a live 3D showroom, fleet pages, a reservation request and an automation example.' },
+  { id: 'home-services', name: 'Home Services Website Demo', colour: '#12304f', desc: 'A conceptual AimPlify website demonstration: a heating and cooling company site with services, estimate and scheduling forms and a scheduling workflow.' },
+  { id: 'ecommerce', name: 'Premium E-Commerce Website Demo', colour: '#f6f2ec', desc: 'A conceptual AimPlify website demonstration: a premium home-audio store with a 3D product viewer, comparison, a demo cart and an order workflow.' },
 ]
 
 const pages = [
@@ -23,9 +23,8 @@ const pages = [
   { file: 'ai-receptionist', picture: 'martian', title: 'Martian AI receptionist | AimPlify', desc: 'Meet Martian, AimPlify\'s AI receptionist. Speak with Martian or the AimPlify AI Receptionist right on this site.', h1: 'Introducing Martian AI.', p: 'An AI receptionist for your business. It answers calls and messages, qualifies leads and books appointments.' },
   { file: 'automation', picture: 'systems', title: 'Booking and business automation | AimPlify', desc: 'Booking, scheduling, forms, lead routing, follow-up and dashboards, connected into one system.', h1: 'We connect the whole business.', p: 'Booking, scheduling, forms, inquiries and follow-up, set up to hand work to each other.' },
   { file: 'pricing', picture: 'suite', title: 'Pricing and monthly packages | AimPlify', desc: 'Website projects typically $1,000 to $5,000. Monthly packages at about $200, $350 and $500.', h1: 'Clear starting points.', p: 'A website project is typically $1,000 to $5,000. Monthly packages are about $200, $350 and $500 a month.' },
-  { file: 'games', picture: 'games', title: 'FRONTLINE, a new battlefield in 2027 | AimPlify Games', desc: 'FRONTLINE is a tactical battlefield built for the browser, in development. Target release March 25, 2027, subject to change.', h1: 'A new battlefield arrives in 2027.', p: 'FRONTLINE is an immersive tactical battlefield built for the browser. In development. Target single-player release: March 25, 2027, subject to change. Multiplayer is planned for later in 2027. Contains simulated combat and violence.' },
-  { file: 'games/technology', path: 'games/technology', entry: 'technology', picture: 'games', title: 'Interactive 3D technology demonstration | AimPlify', desc: 'A real-time 3D demonstration that runs in your browser: terrain, moving light, vehicles, a drone and physics. Not FRONTLINE gameplay.', h1: 'Real-time 3D, in your browser.', p: 'An AimPlify technology demonstration with terrain, lighting, vehicles, a drone and physics you can set off. It is not FRONTLINE gameplay.' },
-  ...demos.map((d) => ({ file: `showcase/${d.id}`, path: `showcase/${d.id}`, entry: `showcase-${d.id}`, demo: d, image: `/images/showcase/${d.id}.webp`, title: `${d.name}, a demonstration website | AimPlify`, desc: d.desc, h1: `${d.name}.`, p: `${d.desc} The business is invented and its forms send nothing.` })),
+  { file: 'games', picture: 'games', title: 'FRONTLINE, a new era of tactical combat | AimPlify Games', desc: 'FRONTLINE is an upcoming browser-based tactical combat game, in development. Single-player target release March 25, 2027, subject to change.', h1: 'FRONTLINE. A New Era of Tactical Combat.', p: 'FRONTLINE is an upcoming browser-based tactical combat game set in a fictional modern-era conflict. Single-player target release: March 25, 2027, subject to change. Multiplayer planned for later in 2027.' },
+  ...demos.map((d) => ({ file: `websites/${d.id}`, path: `websites/${d.id}`, entry: `website-${d.id}`, demo: d, image: `/images/websites/${d.id}.webp`, title: `${d.name} | AimPlify`, desc: d.desc, h1: `${d.name}.`, p: `${d.desc} It is not a real business and its forms send nothing.` })),
   { file: 'privacy', picture: 'atrium', title: 'Privacy notice | AimPlify', desc: 'What this website collects, who processes it and how to ask about it.', h1: 'Privacy notice.', p: 'What this website collects when you send a request or speak with an AI assistant, and who processes it.' },
   ...packages.map((k) => ({ file: `packages/${k.id}`, path: `packages/${k.id}`, entry: 'package', picture: `suite-${k.id}`, title: `${k.name}, $${k.price} a month | AimPlify`, desc: k.desc, h1: `${k.name}: $${k.price} a month.`, p: `${k.desc} Website projects are separate, typically $1,000 to $5,000.` })),
   { file: 'start', picture: 'start', title: 'Start a project | AimPlify', desc: 'Tell AimPlify what you want to build: website, redesign, AI receptionist, booking or automation.', h1: 'Tell us what you want to build.', p: 'A short request form: your details, what you need help with and a budget range if you have one.' },
@@ -90,7 +89,7 @@ ${pg.demo ? `<style>html { background: ${pg.demo.colour}; }</style>` : `<link re
 }
 
 mkdirSync(new URL('../src/entries', import.meta.url), { recursive: true })
-const entries = { package: ['PackagePage'], home: ['HomePage', '@/home/HomePage'], websites: ['WebsitesPage'], 'ai-receptionist': ['ReceptionistPage'], automation: ['AutomationPage'], pricing: ['PricingPage'], games: ['GamesPage'], technology: ['TechnologyPage', '@/tech/TechnologyPage'], privacy: ['PrivacyPage'], start: ['StartPage'], notfound: ['NotFoundPage'] }
+const entries = { package: ['PackagePage'], home: ['HomePage', '@/home/HomePage'], websites: ['WebsitesPage'], 'ai-receptionist': ['ReceptionistPage'], automation: ['AutomationPage'], pricing: ['PricingPage'], games: ['GamesPage'], privacy: ['PrivacyPage'], start: ['StartPage'], notfound: ['NotFoundPage'] }
 for (const [file, [name, from = `@/pages/${name}`]] of Object.entries(entries)) {
   writeFileSync(new URL(`../src/entries/${file}.tsx`, import.meta.url), `import { mount } from './mount'
 import { ${name} } from '${from}'
@@ -100,13 +99,13 @@ mount(<${name} />)
 }
 // demonstration sites stand on their own: their own type, none of AimPlify's page styles
 const fonts = {
-  maraval: ['@fontsource-variable/unbounded', '@fontsource-variable/jost'],
-  kestrel: ['@fontsource/barlow-condensed/latin-500.css', '@fontsource/barlow-condensed/latin-600.css', '@fontsource/barlow-condensed/latin-700.css', '@fontsource/barlow/latin-400.css', '@fontsource/barlow/latin-500.css', '@fontsource/barlow/latin-600.css', '@fontsource/barlow/latin-700.css'],
-  halden: ['@fontsource-variable/cormorant-garamond', '@fontsource-variable/cormorant-garamond/wght-italic.css', '@fontsource-variable/jost'],
+  automotive: ['@fontsource-variable/cormorant-garamond', '@fontsource-variable/jost'],
+  'home-services': ['@fontsource/barlow-condensed/latin-600.css', '@fontsource/barlow-condensed/latin-700.css', '@fontsource/barlow/latin-400.css', '@fontsource/barlow/latin-500.css', '@fontsource/barlow/latin-600.css', '@fontsource/barlow/latin-700.css'],
+  ecommerce: ['@fontsource-variable/cormorant-garamond', '@fontsource-variable/jost'],
 }
 for (const d of demos) {
-  writeFileSync(new URL(`../src/entries/showcase-${d.id}.tsx`, import.meta.url), `${fonts[d.id].map((f) => `import '${f}'\n`).join('')}import { mountDemo } from '@/showcase/shared/demo'
-import { Site } from '@/showcase/${d.id}/Site'
+  writeFileSync(new URL(`../src/entries/website-${d.id}.tsx`, import.meta.url), `${fonts[d.id].map((f) => `import '${f}'\n`).join('')}import { mountDemo } from '@/websites/shared/demo'
+import { Site } from '@/websites/${d.id}/Site'
 
 mountDemo(<Site />)
 `)

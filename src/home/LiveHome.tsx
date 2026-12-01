@@ -205,7 +205,7 @@ export default function LiveHome({ tier, onFail, onPictures }: { tier: LiveTier;
                 <p className="panel-text">{r.text}</p>
                 {r.id === 'websites' && (
                   <ul className="panel-demos" aria-label="Demonstration websites">
-                    {DEMOS.map((d) => <li key={d.id}><a href={d.href} style={{ '--accent': d.accent } as CSSProperties}><strong>{d.name}</strong><span>{d.kind}</span></a></li>)}
+                    {DEMOS.map((d) => <li key={d.id}><a href={d.href} style={{ '--accent': d.accent } as CSSProperties}><strong>{d.short}</strong><span>{d.kind}</span></a></li>)}
                   </ul>
                 )}
                 <div className="panel-actions">{r.actions.map(action)}</div>

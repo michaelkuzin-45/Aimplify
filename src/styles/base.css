@@ -182,3 +182,16 @@ h1, h2, h3, h4, strong { font-variant-numeric: lining-nums; }
 /* while the conversation is on its way */
 .talk-loading, .talk-failed { position: fixed; inset: auto 20px 20px auto; z-index: 90; padding: 14px 18px; border: 1px solid var(--line-strong); border-radius: 14px; background: #141116; font-size: 0.95rem; }
 .talk-failed { display: grid; gap: 10px; max-width: 320px; }
+
+/* the Websites menu: the three demonstrations, one step away */
+.nav-group { position: relative; display: flex; }
+.nav-sub { position: absolute; left: 0; top: 100%; min-width: 250px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 14px; background: rgba(16, 14, 15, 0.97); box-shadow: 0 24px 50px -20px #000; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.2s, transform 0.3s var(--out), visibility 0s 0.2s; }
+.nav-group:hover .nav-sub, .nav-group:focus-within .nav-sub { opacity: 1; visibility: visible; transform: none; transition: opacity 0.2s, transform 0.3s var(--out); }
+.head nav .nav-sub a { display: block; padding: 12px 14px; border-radius: 10px; white-space: nowrap; }
+.head nav .nav-sub a::after { display: none; }
+.head nav .nav-sub a:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+@media (max-width: 960px) {
+  .nav-group { display: block; }
+  .nav-sub { position: static; opacity: 1; visibility: visible; transform: none; min-width: 0; padding: 0 0 6px 16px; border: 0; background: none; box-shadow: none; }
+  .head nav .nav-sub a { font-family: var(--body); font-size: 1.1rem; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--pewter); }
+}

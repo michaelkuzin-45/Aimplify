@@ -16,17 +16,17 @@ const TURN: Record<string, number> = { '+x': Math.PI / 2, '-x': -Math.PI / 2, '+
 const OUT: Record<string, [number, number]> = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] }
 
 export const SCREEN_NAMES: Record<string, string> = {
-  main: 'Open Maraval, demonstration',
-  n1: 'Open Kestrel, demonstration',
-  n2: 'Open Halden, demonstration',
-  s1: 'Open Halden, demonstration',
-  s2: 'Open Maraval, demonstration',
-  m1: 'Maraval on a phone',
-  m2: 'Kestrel on a phone',
+  main: 'Open the Luxury Automotive demo',
+  n1: 'Open the Home Services demo',
+  n2: 'Open the E-Commerce demo',
+  s1: 'Home Services: scheduling board',
+  s2: 'E-Commerce: product page',
+  m1: 'Luxury Automotive on a phone',
+  m2: 'Home Services on a phone',
 }
 
 /** Which demonstration site each screen shows, and so opens. */
-const OPENS: Record<string, DemoId> = { main: 'maraval', n1: 'kestrel', n2: 'halden', s1: 'halden', s2: 'maraval', m1: 'maraval', m2: 'kestrel' }
+const OPENS: Record<string, DemoId> = { main: 'automotive', n1: 'home-services', n2: 'ecommerce', s1: 'home-services', s2: 'ecommerce', m1: 'automotive', m2: 'home-services' }
 
 function Screen({ s, texture, index }: { s: (typeof plan.gallery.screens)[number]; texture: THREE.Texture; index: number }) {
   const [w, h] = s.size as [number, number]

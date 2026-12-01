@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { RELEASE_DAY, TARGET, timeLeft } from '../../src/content/frontline.ts'
+import { COUNTDOWN_BEGAN, RELEASE_DAY, TARGET, calendarProgress, timeLeft } from '../../src/content/frontline.ts'
 
 const here = (path) => new URL(`../../${path}`, import.meta.url)
 
@@ -45,5 +45,17 @@ test('every page in the sitemap exists, with a title of its own', () => {
 test('the pictures the pages ask for are there', () => {
   const rooms = ['arrival', 'atrium', 'gallery', 'martian', 'nova', 'systems', 'games', 'websites', 'packages', 'start']
   for (const r of rooms) for (const shape of ['wide', 'tall']) assert.ok(existsSync(here(`public/images/rooms/${r}-${shape}.webp`)), `${r}-${shape}`)
-  for (const d of ['maraval', 'kestrel', 'halden']) for (const n of [d, `${d}-phone`]) assert.ok(existsSync(here(`public/images/showcase/${n}.webp`)), n)
+  for (const d of ['automotive', 'home-services', 'ecommerce']) for (const n of [d, `${d}-phone`]) assert.ok(existsSync(here(`public/images/websites/${n}.webp`)), n)
+  for (const shape of ['wide', 'tall']) assert.ok(existsSync(here(`public/images/rooms/frontline-${shape}.webp`)), `frontline-${shape}`)
+})
+
+test('the timeline runs from December 1, 2026 to the target and is clamped', () => {
+  const began = Date.parse(COUNTDOWN_BEGAN)
+  const target = Date.parse(TARGET)
+  assert.equal(calendarProgress(began - 1000), 0)
+  assert.equal(calendarProgress(began), 0)
+  assert.equal(calendarProgress(target), 1)
+  assert.equal(calendarProgress(target + 86400000 * 400), 1)
+  assert.ok(Math.abs(calendarProgress((began + target) / 2) - 0.5) < 1e-9)
+  assert.equal(calendarProgress(5, 10, 10), 1)
 })

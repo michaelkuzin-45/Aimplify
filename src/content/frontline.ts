@@ -16,3 +16,15 @@ export function timeLeft(now: number, target = Date.parse(TARGET)) {
     seconds: whole % 60,
   }
 }
+
+/** When the public countdown was established: the timeline's calendar starts here (midnight, US Eastern, standard time). */
+export const COUNTDOWN_BEGAN = '2026-12-01T00:00:00-05:00'
+
+/**
+ * How far the calendar has moved from the day the countdown began to the target date, from 0 to 1. This is time, not
+ * how much of the game is finished.
+ */
+export function calendarProgress(now: number, began = Date.parse(COUNTDOWN_BEGAN), target = Date.parse(TARGET)) {
+  if (target <= began) return 1
+  return Math.min(1, Math.max(0, (now - began) / (target - began)))
+}

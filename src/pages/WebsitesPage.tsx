@@ -33,26 +33,26 @@ export function WebsitesPage() {
   const [preview, setPreview] = useState<Demo | null>(null)
   return (
     <Page accent={COLOR.cyan}>
-      <Hero room="websites" title="Websites you can step into." text="Three demonstration sites, built to be used: turn a car, take apart a wheel, move the sun across a house. Yours is designed from your own business.">
+      <Hero room="websites" title="Websites you can step into." text="Three complete demonstration websites, built to be used: a luxury car rental, a home services company and a premium online store. Yours is designed from your own business.">
         <Btn primary href="#showcase">Open the showroom</Btn>
         <Btn href="/start.html?need=website">Start your project</Btn>
       </Hero>
 
-      <Band id="showcase" wide title="The showroom" intro="Concept demonstrations, not client work. Every business here is invented, and nothing typed into their forms is sent.">
+      <Band id="showcase" wide title="The showroom" intro="Conceptual demonstrations, not client work. None is a real business, and nothing typed into their forms is sent. Each has its own pages and an automation example.">
         <ul className="shows">
           {DEMOS.map((d) => (
             <li key={d.id} className="show" style={{ '--demo': d.accent } as CSSProperties}>
               <a className="show-picture" href={d.href} tabIndex={-1} aria-hidden="true">
-                <img className="show-wide" src={`/images/showcase/${d.id}.webp`} alt="" width="1440" height="900" loading="lazy" />
-                <img className="show-tall" src={`/images/showcase/${d.id}-phone.webp`} alt="" width="390" height="800" loading="lazy" />
+                <img className="show-wide" src={`/images/websites/${d.id}.webp`} alt="" width="1440" height="900" loading="lazy" />
+                <img className="show-tall" src={`/images/websites/${d.id}-phone.webp`} alt="" width="390" height="800" loading="lazy" />
               </a>
               <div className="show-words">
                 <p className="show-kind">{d.kind}</p>
-                <h3>{d.name}</h3>
+                <h3>{d.short}</h3>
                 <p>{d.line}</p>
                 <ul>{d.shows.map((s) => <li key={s}>{s}</li>)}</ul>
                 <div className="panel-actions">
-                  <Btn primary href={d.href}>Enter the site</Btn>
+                  <Btn primary href={d.href}>Open the demo</Btn>
                   <button type="button" className="btn" onClick={() => setPreview(d)}>View on a phone</button>
                 </div>
               </div>

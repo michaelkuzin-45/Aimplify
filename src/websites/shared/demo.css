@@ -1,0 +1,93 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+ul, ol { list-style: none; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root { --bar: 46px; }
+.is-embedded { --bar: 0px; }
+.is-embedded::-webkit-scrollbar, .is-embedded body::-webkit-scrollbar { display: none; }
+
+/* the AimPlify bar: quiet, always there, the way back */
+.demobar { position: fixed; inset: auto 0 0; z-index: 80; display: flex; align-items: center; gap: 16px; height: var(--bar); padding: 0 14px; background: #0b0a0c; color: #f5f0e7; border-top: 1px solid rgba(232, 210, 168, 0.28); font: 500 13px/1.3 system-ui, sans-serif; }
+.demobar a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; text-decoration: none; font-weight: 700; white-space: nowrap; }
+.demobar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.demobar p { flex: 1; min-width: 0; color: #bcb2a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demobar p strong { color: #f5f0e7; }
+.demobar-phone { min-height: 32px; padding: 0 13px; border: 1px solid rgba(232, 210, 168, 0.4); border-radius: 8px; background: none; color: inherit; white-space: nowrap; font-weight: 600; }
+.demobar-start { padding: 0 14px; min-height: 32px !important; border-radius: 8px; background: #e2c48f; color: #171006; }
+@media (max-width: 720px) { .demobar p span, .demobar-phone { display: none; } .demobar { gap: 10px; } }
+
+.phoneview { width: min(460px, 100vw); height: min(940px, 100dvh); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; background: transparent; color: #f5f0e7; }
+.phoneview::backdrop { background: rgba(5, 4, 6, 0.86); }
+.phoneview-in { display: flex; flex-direction: column; height: 100%; padding: 10px; gap: 10px; }
+.phoneview-head { display: flex; justify-content: space-between; align-items: center; font: 600 14px system-ui, sans-serif; }
+.phoneview-head button { min-height: 40px; padding: 0 16px; border: 1px solid rgba(232, 210, 168, 0.45); border-radius: 10px; background: #141114; color: #f5f0e7; }
+.phoneview-device { flex: 1; min-height: 0; border: 10px solid #1c181a; border-radius: 46px; overflow: hidden; background: #000; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6); }
+.phoneview iframe { width: 100%; height: 100%; border: 0; }
+
+/* demonstration forms; each site dresses them through its own variables */
+.dform { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; text-align: left; }
+.dform label { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.dform span { font-size: 0.84rem; font-weight: 600; }
+.dform em { font-style: normal; font-weight: 400; opacity: 0.6; }
+.dform input, .dform select, .dform textarea { width: 100%; min-height: 48px; padding: 11px 14px; background: var(--field, rgba(255, 255, 255, 0.06)); border: 1px solid var(--rule, rgba(255, 255, 255, 0.2)); border-radius: var(--corner, 8px); font-size: 1rem; }
+.dform select option { color: #111; background: #fff; }
+.dform [aria-invalid='true'] { border-color: #e0533d; }
+.dform small { color: var(--bad, #ff8a75); font-size: 0.82rem; }
+.dform-wide, .dform-note, .dform button { grid-column: 1 / -1; }
+.dform-note { font-size: 0.8rem; opacity: 0.66; }
+.dform button, .dform-done button { min-height: 52px; padding: 0 26px; border: 0; border-radius: var(--corner, 8px); background: var(--accent); color: var(--on-accent, #111); font-weight: 700; }
+.dform-done { display: grid; gap: 14px; justify-items: start; padding: 26px; border: 1px solid var(--accent); border-radius: var(--corner, 8px); text-align: left; }
+@media (max-width: 560px) { .dform { grid-template-columns: 1fr; } }
+
+/* the workflow simulation shared by the three sites; each site sets --paper, --text, --card, --rule, --accent */
+.flow { max-width: 1180px; margin: 0 auto; padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 48px); color: var(--text, inherit); }
+.flow-badge { display: inline-block; padding: 6px 14px; border: 1px dashed var(--accent); border-radius: 999px; font-size: 0.84rem; font-weight: 600; }
+.flow h2 { margin-top: 14px; }
+.flow-intro { margin-top: 10px; max-width: 64ch; opacity: 0.8; }
+.flow-body { display: grid; grid-template-columns: minmax(250px, 0.8fr) 1.5fr; gap: clamp(16px, 3vw, 36px); margin-top: 28px; align-items: start; }
+.flow-steps { display: grid; gap: 8px; }
+.flow-steps button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 14px; text-align: left; background: var(--card, rgba(255, 255, 255, 0.05)); border: 1px solid var(--rule, rgba(255, 255, 255, 0.18)); border-radius: var(--corner, 10px); transition: border-color 0.3s, background-color 0.3s; }
+.flow-steps b { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--rule, #888); font-size: 0.9rem; }
+.flow-steps strong { display: block; font-size: 0.98rem; line-height: 1.25; }
+.flow-steps small { opacity: 0.65; font-size: 0.8rem; }
+.flow-steps .is-done b { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #111); }
+.flow-steps .is-now button { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.flow-steps .is-now b { border-color: var(--accent); color: var(--accent); }
+.flow-stage { display: grid; gap: 14px; }
+.flow-card { padding: clamp(18px, 3vw, 32px); background: var(--card, rgba(255, 255, 255, 0.05)); border: 1px solid var(--rule, rgba(255, 255, 255, 0.18)); border-radius: var(--corner, 10px); animation: flow-in 0.6s both; min-height: 340px; }
+@keyframes flow-in { from { opacity: 0; transform: translateY(10px); } }
+.flow-actor { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+.flow-card h3 { margin-top: 4px; font-size: 1.5rem; line-height: 1.15; }
+.flow-card > p:not(.flow-actor) { margin-top: 8px; opacity: 0.8; max-width: 60ch; }
+.flow-preview { margin-top: 18px; }
+.flow-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.flow-bar { flex: 1 1 100%; height: 4px; border-radius: 4px; background: var(--rule, #444); overflow: hidden; }
+.flow-bar i { display: block; height: 100%; background: var(--accent); transition: width 0.6s; }
+.flow-controls button { min-height: 46px; padding: 0 20px; border: 1px solid var(--rule, #666); border-radius: var(--corner, 10px); background: none; font-weight: 600; }
+.flow-controls button:disabled { opacity: 0.4; cursor: default; }
+.flow-controls .flow-go { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #111); }
+.flow-benefits { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--rule, #444); }
+.flow-benefits ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 28px; margin-top: 12px; }
+.flow-benefits li { position: relative; padding-left: 20px; }
+.flow-benefits li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 10px; height: 2px; background: var(--accent); }
+.flow-benefits p { margin-top: 14px; font-size: 0.86rem; opacity: 0.65; }
+.pv-card { border: 1px solid var(--rule, #555); border-radius: var(--corner, 8px); background: var(--paper, rgba(0, 0, 0, 0.2)); overflow: hidden; max-width: 520px; }
+.pv-head { display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--rule, #555); font-size: 0.92rem; }
+.pv-head span { font-size: 0.76rem; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.pv-card dl { padding: 6px 14px 12px; }
+.pv-card dl div { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--rule, #555) 60%, transparent); font-size: 0.9rem; }
+.pv-card dl div:last-child { border-bottom: 0; }
+.pv-card dt { opacity: 0.65; }
+.pv-card dd { text-align: right; font-weight: 600; }
+.pv-mail { max-width: 520px; padding: 14px 16px; border: 1px solid var(--rule, #555); border-radius: var(--corner, 8px); background: var(--paper, rgba(0, 0, 0, 0.2)); font-size: 0.92rem; }
+.pv-mail p { margin: 4px 0; }
+.pv-mail b { display: inline-block; width: 60px; opacity: 0.6; font-weight: 600; }
+.pv-mail hr { border: 0; border-top: 1px solid var(--rule, #555); margin: 8px 0; }
+.pv-mail small { display: block; margin-top: 8px; opacity: 0.6; }
+@media (max-width: 860px) { .flow-body { grid-template-columns: 1fr; } .flow-benefits ul { grid-template-columns: 1fr; } .flow-card { min-height: 0; } }

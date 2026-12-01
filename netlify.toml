@@ -48,6 +48,28 @@
   to = "/pricing.html"
   status = 301
 
+# the first demonstration sites and the removed technology demo
+[[redirects]]
+  from = "/showcase"
+  to = "/websites.html#showcase"
+  status = 301
+[[redirects]]
+  from = "/showcase/maraval"
+  to = "/websites/automotive"
+  status = 301
+[[redirects]]
+  from = "/showcase/kestrel"
+  to = "/websites/home-services"
+  status = 301
+[[redirects]]
+  from = "/showcase/halden"
+  to = "/websites/ecommerce"
+  status = 301
+[[redirects]]
+  from = "/games/technology"
+  to = "/games.html"
+  status = 301
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -91,7 +113,3 @@
   [headers.values]
     Content-Type = "application/json"
 
-[[redirects]]
-  from = "/showcase"
-  to = "/websites.html#showcase"
-  status = 301
