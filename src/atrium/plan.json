@@ -1,0 +1,48 @@
+{
+  "order": ["atrium", "upper", "gallery", "passage", "rotunda", "systems", "games", "suite"],
+  "areas": {
+    "atrium": { "x": [-15, 15], "z": [-18, 18], "floor": 0, "height": 6 },
+    "upper": { "x": [-15, 15], "z": [-18, 18], "floor": 6, "height": 26 },
+    "gallery": { "x": [-33, -15], "z": [-11, 7], "floor": 0, "height": 5.6 },
+    "passage": { "x": [-3.6, 3.6], "z": [-20.8, -18], "floor": 0, "height": 5 },
+    "rotunda": { "x": [-9.6, 9.6], "z": [-39.6, -20.4], "floor": 0, "height": 11 },
+    "systems": { "x": [15, 33], "z": [-11, 7], "floor": 6, "height": 12.4 },
+    "games": { "x": [-12, 12], "z": [-40, -18], "floor": 12, "height": 21 },
+    "suite": { "x": [-11, 11], "z": [18.6, 31.4], "floor": 0, "height": 6 }
+  },
+  "openings": {
+    "gallery": { "wall": "west", "z": [-7, 3], "y": [0, 4.8] },
+    "martian": { "wall": "north", "x": [-3.6, 3.6], "y": [0, 5] },
+    "systems": { "wall": "east", "z": [-7, 3], "y": [6, 10.6] },
+    "games": { "wall": "north", "x": [-4, 4], "y": [12, 16.4] }
+  },
+  "levels": [6, 12, 18],
+  "balcony": { "depth": 3.5, "thick": 0.42, "rail": 1.05 },
+  "ceiling": 26,
+  "columns": [[-11.2, -14.2], [11.2, -14.2], [-11.2, 9.6], [11.2, 9.6]],
+  "sculpture": { "centre": [0, -2], "top": 24.6, "bottom": 11.4, "radius": 3.6 },
+  "feature": { "y": [6.2, 11.55], "name": { "y": 8.35, "size": 2.35 } },
+  "gallery": {
+    "screens": [
+      { "id": "main", "centre": [-32.86, 2.85, -2], "size": [7.6, 4.1], "facing": "+x" },
+      { "id": "n1", "centre": [-27.8, 2.7, -10.86], "size": [4.2, 2.55], "facing": "+z" },
+      { "id": "n2", "centre": [-21.2, 2.7, -10.86], "size": [4.2, 2.55], "facing": "+z" },
+      { "id": "s1", "centre": [-27.8, 2.7, 6.86], "size": [4.2, 2.55], "facing": "-z" },
+      { "id": "s2", "centre": [-21.2, 2.7, 6.86], "size": [4.2, 2.55], "facing": "-z" },
+      { "id": "m1", "centre": [-32.86, 2.6, -8.4], "size": [1.24, 2.62], "facing": "+x" },
+      { "id": "m2", "centre": [-32.86, 2.6, 4.4], "size": [1.24, 2.62], "facing": "+x" }
+    ]
+  },
+  "rotunda": { "centre": [0, -30], "radius": 9.6, "stage": 2.4, "martian": [0, 2.55, -30] },
+  "systems": { "table": { "x": [19.6, 28.4], "z": [-4.6, 0.6], "top": 6.94 }, "screen": { "centre": [32.86, 9.35, -2], "size": [8.4, 3.6] } },
+  "games": { "stage": { "z": [-40, -32.5], "top": 12.62 }, "title": { "y": 13.05, "z": -35.4, "size": 2.25 } },
+  "suite": {
+    "displays": [
+      { "id": "care", "centre": [6.6, 2.75, 31.34], "size": [4.3, 2.55] },
+      { "id": "care-plus", "centre": [0, 2.75, 31.34], "size": [4.3, 2.55] },
+      { "id": "concierge", "centre": [-6.6, 2.75, 31.34], "size": [4.3, 2.55] }
+    ]
+  },
+  "concierge": { "desk": [-8.6, 0, 8.4], "facing": 62 },
+  "lounge": { "plinths": [[6.4, 0, 3.4], [8.7, 0, 6.6], [8.2, 0, 10.6]] }
+}

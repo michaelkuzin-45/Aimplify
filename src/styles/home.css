@@ -1,0 +1,170 @@
+/* ============================================================================================ the walk (3D) */
+.stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--ink-deep); }
+.stage .still img, .room-view .still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage > div:not(.shade) { position: absolute !important; inset: 0; opacity: 0; transition: opacity 1.1s ease; }
+.home.is-ready .stage > div:not(.shade) { opacity: 1; }
+/* just enough shade for the words, where the words are */
+.shade { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 74% at 6% 98%, rgba(9, 8, 9, 0.93), rgba(9, 8, 9, 0.66) 46%, transparent 77%),
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 62%, rgba(5, 4, 4, 0.5));
+  transition: background-color 0.6s; }
+.at-desk .shade { background-color: rgba(9, 8, 9, 0.36); }
+
+.skip { position: fixed; left: var(--edge); top: 14px; z-index: 60; padding: 12px 18px; background: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: 10px; transform: translateY(-200%); }
+.skip:focus-visible { transform: none; }
+
+.progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 50; pointer-events: none; }
+.progress div { height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); box-shadow: 0 0 12px var(--accent); transition: background-color 0.6s; }
+
+/* each room's words */
+.panels { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.panel { position: absolute; left: var(--edge); bottom: clamp(34px, 8.5vh, 104px); width: min(540px, calc(100% - 2 * var(--edge))); visibility: hidden; transition: visibility 0s 0.45s; }
+.panel--arrival { width: min(640px, 54vw); }
+.panel--arrival h1 { font-size: clamp(2.3rem, 3.8vw, 3.6rem); }
+.panel.is-on { visibility: visible; transition: visibility 0s; pointer-events: auto; }
+.panel > * { opacity: 0; transform: translateY(14px); transition: opacity 0.4s ease, transform 0.5s var(--out); text-shadow: 0 2px 24px rgba(5, 4, 4, 0.75); }
+.panel.is-on > * { opacity: 1; transform: none; transition: opacity 0.65s ease var(--d, 0s), transform 0.95s var(--out) var(--d, 0s); }
+.panel > :nth-child(2) { --d: 0.09s; }
+.panel > :nth-child(3) { --d: 0.17s; }
+.panel > :nth-child(4) { --d: 0.24s; }
+/* a short rule in the room's colour, drawn as the words arrive */
+.panel::before { content: ''; display: block; width: 56px; height: 3px; margin-bottom: 20px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 16px var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+.panel.is-on::before { transform: scaleX(1); transition: transform 0.9s var(--out) 0.05s; }
+.panel-text { margin-top: 16px; font-size: clamp(1.04rem, 1.25vw, 1.2rem); color: #e9e1d3; max-width: 46ch; }
+.panel .panel-actions .btn { text-shadow: none; }
+.panel-note { margin-top: 18px; font-size: 0.84rem; color: #aaa091; }
+
+/* the package lounge */
+.lounge { position: absolute; inset: var(--head) 0 0; visibility: hidden; opacity: 0; transition: opacity 0.4s, visibility 0s 0.4s; }
+.lounge.is-on { visibility: visible; opacity: 1; transition: opacity 0.6s; }
+.lounge-head { position: absolute; left: var(--edge); top: clamp(8px, 4vh, 52px); max-width: min(640px, 56vw); text-shadow: 0 2px 24px rgba(5, 4, 4, 0.9); }
+.lounge-head::before { content: ''; position: absolute; inset: -60px -90px -50px -120px; z-index: -1; background: radial-gradient(closest-side, rgba(9, 8, 9, 0.78), transparent); }
+.lounge-head p { margin-top: 12px; color: #e9e1d3; max-width: 48ch; }
+.lounge-head .panel-actions { margin-top: 18px; pointer-events: auto; }
+.lounge-head .btn { text-shadow: none; }
+.lounge .plans { position: absolute; left: var(--edge); right: calc(var(--edge) + 150px); bottom: clamp(16px, 3.6vh, 44px); max-width: 960px; pointer-events: auto; }
+.lounge .plan { transform: translateY(40px); opacity: 0; transition: transform 0.4s var(--out), opacity 0.3s, border-color 0.3s, box-shadow 0.4s; }
+.lounge.is-on .plan { transform: none; opacity: 1; transition: transform 0.8s var(--out) calc(var(--step) * 0.1s), opacity 0.6s calc(var(--step) * 0.1s), border-color 0.3s, box-shadow 0.4s; }
+.lounge.is-on .plan:hover { transform: translateY(-8px); transition-delay: 0s; }
+
+/* three tiers, each a step taller than the last */
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; }
+.plan { position: relative; display: flex; flex-direction: column; padding: 22px 22px 20px; min-height: calc(300px + var(--step) * 30px); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 17%, rgba(21, 18, 18, 0.9)), rgba(16, 14, 15, 0.93) 46%); border: 1px solid var(--line); border-radius: 18px 18px 8px 8px; }
+.plan::before { content: ''; position: absolute; left: 22px; right: 22px; top: -1px; height: 3px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 22px var(--accent); }
+.plan:hover, .plan:focus-within { border-color: color-mix(in srgb, var(--accent) 65%, transparent); box-shadow: 0 26px 60px -28px var(--accent); }
+.plan h3 { font-size: 1.3rem; color: var(--accent); }
+.plan-price { margin-top: 8px; color: var(--pewter); font-size: 0.95rem; }
+.plan-price strong { font-family: var(--display); font-size: 2.35rem; color: #fff; letter-spacing: -0.02em; margin-right: 4px; }
+.plan-line { margin-top: 2px; font-size: 0.95rem; color: #e9e1d3; }
+.plan ul { margin: 14px 0 18px; display: grid; gap: 5px; font-size: 0.94rem; color: #cfc5b5; }
+.plan li { position: relative; padding-left: 18px; line-height: 1.4; }
+.plan li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 2px; background: var(--accent); }
+.plan .btn { margin-top: auto; --h: 44px; font-size: 0.9rem; padding: 0 12px; }
+
+.walk { position: relative; z-index: 1; pointer-events: none; }
+.home--live .desk { position: relative; z-index: 4; min-height: 100vh; display: flex; align-items: center; justify-content: flex-end; padding: calc(var(--head) + 20px) var(--edge) 48px; pointer-events: none; }
+.home--live .desk > * { pointer-events: auto; }
+
+/* where you are: the building's directory */
+.directory { position: fixed; right: clamp(12px, 1.6vw, 26px); top: 50%; transform: translateY(-50%); z-index: 20; transition: opacity 0.4s, visibility 0s, transform 0.5s var(--out); }
+.directory li + li { margin-top: 2px; }
+.directory ol { display: flex; flex-direction: column; align-items: flex-end; }
+.directory button { display: flex; align-items: center; justify-content: flex-end; gap: 11px; min-width: 44px; min-height: 32px; padding: 0 0 0 10px; background: none; border: 0; cursor: pointer; }
+.directory-name { font-size: 0.86rem; font-weight: 600; color: #fff; padding: 5px 11px; border-radius: 8px; background: rgba(16, 14, 15, 0.78); border: 1px solid var(--line); opacity: 0; transform: translateX(8px); transition: opacity 0.25s, transform 0.35s var(--out); pointer-events: none; white-space: nowrap; }
+.directory button:hover .directory-name, .directory button:focus-visible .directory-name, .directory [aria-current] .directory-name { opacity: 1; transform: none; }
+.directory [aria-current] .directory-name { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.directory i { display: block; width: 14px; height: 3px; border-radius: 3px; background: rgba(232, 214, 178, 0.55); box-shadow: 0 0 6px rgba(0, 0, 0, 0.8); transition: width 0.4s var(--out), background-color 0.3s, box-shadow 0.3s; }
+.directory button:hover i { width: 24px; background: var(--accent); }
+.directory [aria-current] i { width: 34px; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+.at-desk .directory { opacity: 0; visibility: hidden; transform: translate(30px, -50%); transition: opacity 0.4s, visibility 0s 0.4s, transform 0.5s var(--out); }
+
+.cue { position: fixed; right: calc(var(--edge) + 120px); bottom: 28px; z-index: 5; display: grid; justify-items: center; gap: 10px; background: none; border: 0; cursor: pointer; font-size: 0.86rem; color: #d9cfbf; opacity: 0; visibility: hidden; transition: opacity 0.4s, visibility 0s 0.4s; }
+.cue.is-on { opacity: 1; visibility: visible; transition: opacity 0.8s 0.5s, visibility 0s 0.5s; }
+.cue i { width: 1px; height: 46px; background: linear-gradient(var(--accent), transparent); position: relative; overflow: hidden; }
+.cue i::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 16px; background: #fff; animation: drop 1.9s var(--out) infinite; }
+@keyframes drop { from { transform: translateY(-18px); } to { transform: translateY(48px); } }
+
+.loading { position: fixed; right: var(--edge); bottom: 34px; z-index: 6; display: grid; gap: 9px; width: 200px; font-size: 0.86rem; color: #d9cfbf; }
+.loading i { display: block; height: 2px; background: var(--line); overflow: hidden; }
+.loading b { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 0.5s var(--out); }
+.home:not(.is-ready) .cue { display: none; }
+
+.veil { position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 38%, #0b0a0c), #0b0a0c 62%); transition: opacity 0.55s ease; }
+.veil.is-on { opacity: 1; pointer-events: auto; transition-duration: 0.38s; }
+.is-leaving .panels, .is-leaving .directory { opacity: 0; transition: opacity 0.35s; }
+
+/* shorter windows: the words and the packages take less of the picture */
+@media (max-height: 800px) {
+  .home--live .panel h1 { font-size: clamp(2.05rem, 3.3vw, 2.9rem); }
+  .home--live .panel h2 { font-size: clamp(1.8rem, 2.8vw, 2.5rem); }
+  .panel::before { margin-bottom: 14px; }
+  .panel-text { margin-top: 12px; }
+  .panel-actions { margin-top: 20px; }
+  .panel-note { margin-top: 12px; }
+  .lounge-head h2 { font-size: 2rem; }
+  .lounge-head p { margin-top: 8px; font-size: 0.96rem; }
+  .lounge .plan { min-height: calc(244px + var(--step) * 20px); padding: 16px 18px; }
+  .lounge .plan-price strong { font-size: 1.85rem; }
+  .lounge .plan ul { margin: 8px 0 12px; gap: 2px; font-size: 0.86rem; }
+  .lounge .plan-line { font-size: 0.86rem; }
+  .lounge .plan .btn { --h: 38px; }
+}
+@media (max-height: 640px) {
+  .lounge .plan-line, .lounge-head p { display: none; }
+  .lounge .plan { min-height: calc(200px + var(--step) * 14px); }
+  .directory button { min-height: 32px; }
+  .panel-note, .cue { display: none; }
+}
+@media (max-width: 1100px) {
+  .lounge .plans { right: calc(var(--edge) + 40px); }
+  .directory [aria-current] .directory-name { opacity: 0; }
+  .directory button:hover .directory-name, .directory button:focus-visible .directory-name { opacity: 1; }
+  .lounge .plan .btn { font-size: 0.82rem; }
+}
+
+/* ===================================================================================== the visit as a page */
+.home--static .visit { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; padding: calc(var(--head) + 20px) var(--edge) 56px; overflow: hidden; isolation: isolate; }
+.visit-picture { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.visit-picture img { width: 100%; height: 100%; object-fit: cover; }
+.visit .visit-picture img { transform: scale(1.09); transition: transform 2.6s var(--out); }
+.visit.is-seen .visit-picture img { transform: none; }
+.visit-picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9, 8, 9, 0.25) 0%, transparent 28%, rgba(9, 8, 9, 0.72) 60%, rgba(12, 10, 11, 0.97) 88%, var(--ink-deep)); }
+.visit-words { max-width: 640px; min-width: 0; text-shadow: 0 2px 20px rgba(5, 4, 4, 0.85); }
+.visit-words::before { content: ''; display: block; width: 52px; height: 3px; margin-bottom: 18px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 16px var(--accent); }
+.visit-words .btn { text-shadow: none; }
+.visit-words > * { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease var(--d, 0s), transform 0.9s var(--out) var(--d, 0s); }
+.visit.is-seen .visit-words > * { opacity: 1; transform: none; }
+.visit-words > :nth-child(2) { --d: 0.08s; }
+.visit-words > :nth-child(3) { --d: 0.16s; }
+.visit-words > :nth-child(4) { --d: 0.22s; }
+.visit-words > :nth-child(5) { --d: 0.28s; }
+.visit--arrival h1 { font-size: clamp(2.3rem, 9.4vw, 4.1rem); }
+.strip { display: flex; gap: 12px; margin: 22px calc(-1 * var(--edge)) 0; padding: 0 var(--edge) 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; max-width: 100vw; }
+.strip figure { flex: 0 0 min(72vw, 340px); scroll-snap-align: start; }
+.strip img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid var(--line-strong); }
+.strip figcaption { margin-top: 7px; font-size: 0.84rem; color: var(--pewter); }
+.strip + .panel-actions::after { content: 'Concept designs for invented businesses.'; flex-basis: 100%; font-size: 0.82rem; color: #aaa091; }
+.visit-plans { padding: 84px var(--edge); background: radial-gradient(ellipse 90% 40% at 50% 0%, rgba(226, 196, 143, 0.14), transparent), var(--ink-deep); }
+.visit-plans .plans { margin-top: 36px; max-width: 1100px; }
+.home--static .desk { position: relative; display: grid; justify-items: center; padding: 0 var(--edge) 70px; }
+.home--static .desk .visit-picture { position: relative; z-index: 0; width: calc(100% + 2 * var(--edge)); height: min(52svh, 560px); }
+.home--static .desk .desk-card { margin-top: -110px; z-index: 1; }
+
+.dock { position: fixed; inset: auto 0 0; z-index: 30; display: grid; justify-items: center; padding: 28px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(9, 8, 9, 0.92)); transform: translateY(110%); visibility: hidden; transition: transform 0.45s var(--out), visibility 0s 0.45s; }
+.dock.is-on { transform: none; visibility: visible; transition: transform 0.45s var(--out); }
+.dock .btn { width: min(420px, 100%); }
+
+@media (max-width: 760px) {
+  /* room for the start button that follows along */
+  .home--static .visit:not(.visit--arrival) { padding-bottom: 104px; }
+  /* the gallery has previews under its words, so its picture stands above them instead of behind */
+  .home--static .visit--websites { min-height: 0; padding-top: 52svh; }
+  .visit--websites .visit-picture { bottom: auto; height: 78svh; }
+  .plans { grid-template-columns: 1fr; gap: 18px; }
+  .plan { min-height: 0; }
+  .panel-actions .btn { flex: 1 1 auto; }
+  .home--static .desk .desk-card { margin-top: -90px; }
+  .home--static .desk { padding-inline: 12px; }
+  .home--static .desk .visit-picture { width: calc(100% + 24px); }
+}

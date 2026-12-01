@@ -1,0 +1,13 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+.vite
+*.log
+.playwright-mcp/
+.env*
+__pycache__/
+
+# the building: Blender scenes and raw bakes (rebuilt by scripts/blender/atrium/run.sh)
+/blender/
+/assets-src/
