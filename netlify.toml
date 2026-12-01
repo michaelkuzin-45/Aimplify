@@ -71,16 +71,16 @@
 [[headers]]
   for = "/models/atrium/building.glb"
   [headers.values]
-    Content-Type = "model/gltf-binary"
+    Content-Type = "model/gltf+json"
 
 # said to be what they are, so that Netlify compresses them on the way (they shrink to about half)
 [[headers]]
   for = "/models/atrium/suite.glb"
   [headers.values]
-    Content-Type = "model/gltf-binary"
+    Content-Type = "application/wasm"
 
 # said to be what they are, so that Netlify compresses them on the way (they shrink to about half)
 [[headers]]
   for = "/models/atrium/martian.glb"
   [headers.values]
-    Content-Type = "model/gltf-binary"
+    Content-Type = "application/json"
