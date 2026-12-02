@@ -9,6 +9,8 @@ import { plan } from '../assets'
 import type { Shared } from '../shared'
 import { PLANS, type Plan } from '@/content/packages'
 import { BODY, DISPLAY, additive, canvasTexture, raw } from './fx'
+import { BOOTHS } from '../lib/booths'
+import { Director } from '../lib/director'
 
 const W = 1290
 const H = 765
@@ -110,11 +112,13 @@ export function SuiteDisplays({ shared }: { shared: Shared }) {
     const ease = 1 - Math.exp(-Math.min(delta, 0.1) * 3.2)
     built.forEach((b, i) => {
       // the others fall right back, so they never compete with the words beside the chosen one
-      const want = shared.plan < 0 ? 0.86 : shared.plan === i ? 1 : 0.1
+      // a seated booth is the chosen one; otherwise the one under the pointer, otherwise the package page's choice
+      const chosen = shared.seat >= 0 ? shared.seat : shared.hover >= 0 ? shared.hover : shared.plan
+      const want = chosen < 0 ? 0.86 : chosen === i ? 1 : shared.seat >= 0 ? 0.3 : 0.45
       b.lit += (want - b.lit) * ease
       b.material.color.setScalar(b.lit)
       b.shaft.uniforms.time!.value = clock.elapsedTime
-      b.shaft.uniforms.amount!.value = Math.max(0, (b.lit - 0.1) / 0.9) * (shared.plan === i ? 1 : 0.45)
+      b.shaft.uniforms.amount!.value = chosen < 0 ? 0.3 : chosen === i ? 1 : 0.15
     })
   })
   return (
@@ -127,8 +131,26 @@ export function SuiteDisplays({ shared }: { shared: Shared }) {
           <mesh position={[d.centre[0]!, 3, 27.5]} material={built[i]!.shaft} renderOrder={9}>
             <cylinderGeometry args={[0.55, 2.1, 6, 48, 1, true]} />
           </mesh>
+          <BoothHit shared={shared} i={i} x={d.centre[0]!} />
         </group>
       ))}
+    </>
+  )
+}
+
+/** Invisible, clickable: a booth's screen and the seating in front of it. */
+function BoothHit({ shared, i, x }: { shared: Shared; i: number; x: number }) {
+  const hidden = useMemo(() => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }), [])
+  useLayoutEffect(() => () => hidden.dispose(), [hidden])
+  const handlers = {
+    onClick: (e: { stopPropagation: () => void; delta: number }) => { if (e.delta < 8) { e.stopPropagation(); shared.pick?.(i) } },
+    onPointerOver: (e: { stopPropagation: () => void }) => { e.stopPropagation(); shared.hover = i; document.body.style.cursor = 'pointer' },
+    onPointerOut: () => { if (shared.hover === i) shared.hover = -1; document.body.style.cursor = '' },
+  }
+  return (
+    <>
+      <mesh position={[x, 2.6, 31.2]} material={hidden} {...handlers}><boxGeometry args={[4.5, 2.8, 0.2]} /></mesh>
+      <mesh position={[x, 0.7, 28.6]} material={hidden} {...handlers}><boxGeometry args={[4.6, 1.4, 3.6]} /></mesh>
     </>
   )
 }
@@ -143,36 +165,50 @@ const VIEWS: [number[], number[], number][] = [
 
 /** Moves between the bays. `shared.plan` says which (-1 the whole room); `shared.nudge` slides it clear of the words. */
 export function SuiteRig({ shared }: { shared: Shared }) {
-  const now = useRef({ position: new THREE.Vector3(), target: new THREE.Vector3(), fov: 60, started: false, x: 0, y: 0 })
+  const now = useRef({ position: new THREE.Vector3(), target: new THREE.Vector3(), fov: 60, started: false, x: 0, y: 0, nudge: 0, rise: 0 })
   const goal = useMemo(() => ({ position: new THREE.Vector3(), target: new THREE.Vector3() }), [])
   const forward = useMemo(() => new THREE.Vector3(), [])
   const right = useMemo(() => new THREE.Vector3(), [])
+  const director = useMemo(() => new Director(BOOTHS, shared.phone), [shared.phone])
   useFrame(({ camera, clock, size }, delta) => {
     const lens = camera as THREE.PerspectiveCamera
-    const [p, t, fov] = VIEWS[shared.plan + 1] ?? VIEWS[0]!
+    director.go(shared.seat)
+    director.update(delta)
+    // a phone is told to keep drawing while the camera travels
+    if (director.moving) shared.touched = performance.now()
+    const seatedRoute = director.booth >= 0 || director.moving
+    const devPose = import.meta.env.DEV ? (window as unknown as { __pose?: [number[], number[], number] }).__pose : undefined
+    const [p, t, fov] = devPose ?? (seatedRoute ? [director.position.toArray(), director.target.toArray(), director.fov] as [number[], number[], number] : (VIEWS[shared.plan + 1] ?? VIEWS[0]!))
     goal.position.set(p[0]!, p[1]!, p[2]!)
     goal.target.set(t[0]!, t[1]!, t[2]!)
     const s = now.current
+    // on a route the camera is placed exactly; the damping below takes over again at the overview
+    const exact = seatedRoute || !!devPose
     if (!s.started) {
       // arrive from a step further back
       s.started = true
+      s.nudge = shared.nudge
+      s.rise = shared.rise
       s.position.copy(goal.position).add(right.set(goal.position.x * -0.25, 0.25, -1.6))
       s.target.copy(goal.target)
       s.fov = fov + 5
     }
     const dt = Math.min(delta, 0.1)
     const ease = 1 - Math.exp(-dt * 2.1)
-    s.position.lerp(goal.position, ease)
-    s.target.lerp(goal.target, 1 - Math.exp(-dt * 2.6))
-    s.fov += (fov - s.fov) * ease
+    if (exact) { s.position.copy(goal.position); s.target.copy(goal.target); s.fov = fov } else {
+      s.position.lerp(goal.position, ease)
+      s.target.lerp(goal.target, 1 - Math.exp(-dt * 2.6))
+      s.fov += (fov - s.fov) * ease
+    }
     s.x += (shared.px - s.x) * ease
     s.y += (shared.py - s.y) * ease
     forward.copy(s.target).sub(s.position).normalize()
     right.set(-forward.z, 0, forward.x).normalize()
     const time = clock.elapsedTime
-    lens.position.copy(s.position).addScaledVector(right, s.x * 0.16 + Math.sin(time * 0.21) * 0.03).addScaledVector(forward, shared.dive * 1.2)
-    lens.position.y += -s.y * 0.09 + Math.sin(time * 0.31) * 0.018
+    lens.position.copy(s.position).addScaledVector(right, (s.x * 0.16 + Math.sin(time * 0.21) * 0.03) * (1 - director.s * 0.85)).addScaledVector(forward, shared.dive * 1.2)
+    lens.position.y += (-s.y * 0.09 + Math.sin(time * 0.31) * 0.018) * (1 - director.s * 0.85)
     lens.position.z = Math.max(19.1, lens.position.z)
+    // a seated visitor barely sways: the head is resting
     lens.lookAt(s.target)
     const aspect = size.width / size.height
     const tall = aspect < 0.9
@@ -181,8 +217,11 @@ export function SuiteRig({ shared }: { shared: Shared }) {
     const reach = Math.min(1, Math.max(0.45, (1.78 / aspect) * 0.9 + 0.1))
     // the picture script asks for the room centred
     const centred = tall || (import.meta.env.DEV && '__nudge' in window)
-    const across = centred ? 0 : shared.nudge * reach
-    const up = centred ? 0 : shared.rise
+    // the room slides clear of the words smoothly as the page's words change
+    s.nudge += (shared.nudge - s.nudge) * ease
+    s.rise += (shared.rise - s.rise) * ease
+    const across = centred ? 0 : s.nudge * reach
+    const up = centred ? 0 : s.rise
     lens.setViewOffset(size.width, size.height, -across * size.width, up * size.height, size.width, size.height)
   }, -1)
   return null

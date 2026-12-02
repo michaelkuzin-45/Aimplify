@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 
 export const NAV: { label: string; href: string; children?: { label: string; href: string }[] }[] = [
-  { label: 'Websites', href: '/websites.html', children: [{ label: 'Luxury Automotive demo', href: '/websites/automotive' }, { label: 'Home Services demo', href: '/websites/home-services' }, { label: 'E-Commerce demo', href: '/websites/ecommerce' }] },
+  { label: 'Websites', href: '/websites.html', children: [{ label: 'Luxury Automotive demo', href: '/websites/automotive' }, { label: 'Home Services demo', href: '/websites/home-services' }, { label: 'Real Estate demo', href: '/websites/real-estate' }] },
   { label: 'Martian AI', href: '/ai-receptionist.html' },
   { label: 'Automation', href: '/automation.html' },
   { label: 'Pricing', href: '/pricing.html' },

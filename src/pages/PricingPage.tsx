@@ -1,32 +1,20 @@
-import { useState } from 'react'
 import { Btn, Footer, Header } from '@/components/Chrome'
 import { Compare } from '@/components/Compare'
 import { Packages } from '@/components/Packages'
-import { SuiteView } from '@/components/SuiteView'
+import { BoothHero } from '@/components/BoothHero'
 import { AFTER_CHOOSING, CUSTOM_QUOTE, WEBSITE_RANGE } from '@/content/packages'
 import { COLOR } from '@/content/rooms'
 import { Band, Close, Facts, Steps } from './shared'
 
 export function PricingPage() {
-  const [look, setLook] = useState(-1)
   return (
     <div className="page page--pricing" style={{ '--accent': COLOR.champagne } as React.CSSProperties}>
       <Header />
       <main>
-        <section className="hero hero--packages">
-          <SuiteView view={look} rise={0.11} />
-          <div className="hero-words">
-            <h1>Clear starting points.</h1>
-            <p className="panel-text">A website project is typically {WEBSITE_RANGE}. A monthly package looks after it from there.</p>
-            <div className="panel-actions">
-              <Btn primary href="#monthly">See monthly packages</Btn>
-              <Btn href="#website">Website builds</Btn>
-            </div>
-          </div>
-        </section>
+        <BoothHero />
 
         <Band id="monthly" wide title="Monthly packages" intro="Open a package to see exactly what it covers. We confirm the details with you before you agree to anything.">
-          <Packages onLook={setLook} />
+          <Packages />
         </Band>
 
         <Band wide title="Side by side">

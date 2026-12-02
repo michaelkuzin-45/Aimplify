@@ -91,3 +91,4 @@ button { cursor: pointer; }
 .pv-mail hr { border: 0; border-top: 1px solid var(--rule, #555); margin: 8px 0; }
 .pv-mail small { display: block; margin-top: 8px; opacity: 0.6; }
 @media (max-width: 860px) { .flow-body { grid-template-columns: 1fr; } .flow-benefits ul { grid-template-columns: 1fr; } .flow-card { min-height: 0; } }
+img[width][height] { height: auto; }

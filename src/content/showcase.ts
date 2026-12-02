@@ -3,7 +3,7 @@
  * real business, and none carries an invented company name.
  */
 export interface Demo {
-  id: 'automotive' | 'home-services' | 'ecommerce'
+  id: 'automotive' | 'home-services' | 'real-estate'
   name: string
   short: string
   kind: string
@@ -16,8 +16,8 @@ export interface Demo {
 export const DEMOS: Demo[] = [
   {
     id: 'automotive', name: 'Luxury Automotive Website Demo', short: 'Luxury Automotive', kind: 'Exotic car rental', accent: '#c9a96a', href: '/websites/automotive',
-    line: 'A premium rental site with a live 3D showroom, fleet pages, a reservation request and an automation example.',
-    shows: ['Three cars you can turn, repaint and view from every angle', 'Fleet, vehicle pages and a reservation request', 'How a rental inquiry becomes a confirmed follow-up'],
+    line: 'A premium rental site: cinematic photography, vehicle pages with galleries, a reservation request and an automated follow-up example.',
+    shows: ['Four vehicles, each with its own photo gallery and details', 'Fleet filtering, a reservation request with a live estimate', 'How a rental inquiry moves through an automated follow-up'],
   },
   {
     id: 'home-services', name: 'Home Services Website Demo', short: 'Home Services', kind: 'Heating and cooling', accent: '#f26a1b', href: '/websites/home-services',
@@ -25,9 +25,9 @@ export const DEMOS: Demo[] = [
     shows: ['Services and service detail pages', 'Estimate and schedule-service forms', 'A scheduling board that shows requests moving to a technician'],
   },
   {
-    id: 'ecommerce', name: 'Premium E-Commerce Website Demo', short: 'Premium E-Commerce', kind: 'Home audio store', accent: '#b08d57', href: '/websites/ecommerce',
-    line: 'A premium online store with a 3D product viewer, comparison, a working demo cart and a fulfillment workflow.',
-    shows: ['Shop, product pages and a 3D speaker you can turn', 'Comparison, cart and a simulated checkout', 'An order workflow and a clearly simulated product assistant'],
+    id: 'real-estate', name: 'Premium Real Estate Website Demo', short: 'Premium Real Estate', kind: 'Luxury homes', accent: '#8f7243', href: '/websites/real-estate',
+    line: 'A refined property site: search and filters, photo galleries, a viewing-request calendar and an automated appointment workflow.',
+    shows: ['Property search with filters, sorting and saved homes', 'Photo galleries, a payment estimate and a viewing calendar', 'How a viewing request becomes an organised appointment'],
   },
 ]
 export const demoById = (id: string) => DEMOS.find((d) => d.id === id)!

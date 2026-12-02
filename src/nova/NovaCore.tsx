@@ -1,7 +1,9 @@
 /**
  * Martian Nova, a concept for the next generation, shown as an object not yet switched on for anyone: a core of slow
- * light sealed in metal petals, three jewelled rings turning about it, and motes drawn inward. As `reveal` runs from
- * 0 to 1 the rings swing into place, the petals open and the light inside comes up. Everything is built here in code.
+ * light sealed in a gunmetal shell, held on one axis between two plates joined by guide rods, with two rings pinned at
+ * their poles turning about it. As `reveal` runs from 0 to 1 the light comes up on the metal, the shell's two halves
+ * part along the rods to uncover the core, a band of light closes the gap and the rings spin up to a slow idle.
+ * Everything is built here in code.
  */
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -136,12 +138,14 @@ function studio(gl: THREE.WebGLRenderer) {
   return target
 }
 
-/** One ring: a polished band, a fine inner wire, and set round it small blocks and beads. */
+/** One ring: a polished band, a fine inner wire, and set round it small blocks and beads. It lies in the xy plane. */
 function ring(radius: number, tube: number, studs: number) {
   const metal: THREE.BufferGeometry[] = [new THREE.TorusGeometry(radius, tube, 14, 180), new THREE.TorusGeometry(radius - tube * 2.6, tube * 0.22, 8, 160)]
   const glow: THREE.BufferGeometry[] = []
   for (let i = 0; i < studs; i++) {
     const a = (i / studs) * Math.PI * 2
+    // none beside the poles, where the ring is held
+    if (Math.abs(Math.cos(a)) < 0.1 && i % 2 === 0) continue
     const long = i % 6 === 0
     const block = new THREE.BoxGeometry(tube * (long ? 4.6 : 2.5), tube * (long ? 1.7 : 1.1), tube * (long ? 3.4 : 2.6))
     block.rotateZ(a)
@@ -159,6 +163,22 @@ function ring(radius: number, tube: number, studs: number) {
   return merged
 }
 
+/*
+ * The assembly, top to bottom, all on one vertical axis and all joined:
+ *   a suspension rod rising out of the dome into a collar on the upper plate; the upper and lower plates (y = ±PLATE)
+ *   joined by four guide rods; a sealed sphere of two gunmetal caps that ride on those rods, the upper one up and the
+ *   lower one down, to uncover the core; two meridian rings pinned at their poles to the stubs above and below the
+ *   plates, turning about the axis; and a counterweight under the lower plate.
+ */
+const PLATE = 1.42
+/** Where the stubs end, and the radii of the two rings: each ring is pinned at its poles to a stub, and wide enough to clear the plates. */
+const TIP = 2.3
+const RING_A = 2.2
+const RING_B = 1.95
+const CAP = 0.86
+const TRAVEL = 0.5
+const RODS = [Math.PI / 4, (Math.PI * 3) / 4, (Math.PI * 5) / 4, (Math.PI * 7) / 4]
+
 export function NovaCore({ reveal, motes = 700 }: { reveal: () => number; motes?: number }) {
   const gl = useThree((s) => s.gl)
   const height = useThree((s) => s.size.height)
@@ -167,31 +187,40 @@ export function NovaCore({ reveal, motes = 700 }: { reveal: () => number; motes?
     const uniforms = { time: { value: 0 }, power: { value: 0 }, scale: { value: 1000 } }
     const shader = (vertexShader: string, fragmentShader: string, extra: THREE.ShaderMaterialParameters = {}) => new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...extra })
     const light = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } as const
-    const gold = new THREE.MeshStandardMaterial({ color: '#d9bd8c', metalness: 1, roughness: 0.22, envMapIntensity: 1.35 })
-    const steel = new THREE.MeshStandardMaterial({ color: '#8f93a8', metalness: 1, roughness: 0.26, envMapIntensity: 1.4 })
-    const shell = new THREE.MeshStandardMaterial({ color: '#57507f', metalness: 0.95, roughness: 0.18, envMapIntensity: 2.3, side: THREE.DoubleSide })
-    const lit = new THREE.MeshBasicMaterial({ color: '#9fd6ff', toneMapped: false })
+    const gold = new THREE.MeshStandardMaterial({ color: '#d9bd8c', metalness: 1, roughness: 0.24, envMapIntensity: 1.3 })
+    const steel = new THREE.MeshStandardMaterial({ color: '#a4a9bd', metalness: 1, roughness: 0.3, envMapIntensity: 1.4 })
+    const gunmetal = new THREE.MeshStandardMaterial({ color: '#30323f', metalness: 1, roughness: 0.3, envMapIntensity: 1.8, side: THREE.DoubleSide })
+    const lit = new THREE.MeshBasicMaterial({ color: '#8fc6ff', toneMapped: false })
+    const band = new THREE.MeshBasicMaterial({ color: '#7fa8ff', toneMapped: false, transparent: true, opacity: 0 })
     const core = new THREE.IcosahedronGeometry(0.72, 24)
-    // eight petals that close over the core: slices of a slightly larger sphere, each hinged at its foot
-    const petals = Array.from({ length: 8 }, (_, i) => {
-      const across = (Math.PI * 2) / 8
-      const body = new THREE.SphereGeometry(0.93, 20, 28, i * across + 0.025, across - 0.05, 0.16, Math.PI - 0.62)
-      const rim = new THREE.TorusGeometry(0.935, 0.008, 6, 48, Math.PI - 0.62)
-      rim.rotateZ(-(Math.PI / 2) + 0.46)
-      rim.rotateY(-(i * across + 0.025) + Math.PI)
-      const mid = i * across + across / 2
-      // the sphere's own convention: x = -cos(phi), z = sin(phi)
-      const out = new THREE.Vector3(-Math.cos(mid), 0, Math.sin(mid))
-      const hinge = new THREE.Vector3(out.x * 0.52, -0.77, out.z * 0.52)
-      body.translate(-hinge.x, -hinge.y, -hinge.z)
-      rim.translate(-hinge.x, -hinge.y, -hinge.z)
-      return { body, rim, hinge, axis: new THREE.Vector3(out.z, 0, -out.x) }
+    // a hemispherical cap with a small opening at its pole, where the stub passes
+    const cap = new THREE.SphereGeometry(CAP, 72, 36, 0, Math.PI * 2, 0.17, Math.PI / 2 - 0.17)
+    const rim = new THREE.TorusGeometry(CAP, 0.018, 10, 128)
+    rim.rotateX(Math.PI / 2)
+    const seams = [0.62, 1.05].map((t) => {
+      const g = new THREE.TorusGeometry(CAP * Math.sin(t) * 1.003, 0.006, 6, 128)
+      g.rotateX(Math.PI / 2)
+      g.translate(0, CAP * Math.cos(t), 0)
+      return g
     })
-    const rings = [ring(1.32, 0.036, 36), ring(1.66, 0.03, 48), ring(2.04, 0.024, 60)]
+    const accent = new THREE.TorusGeometry(CAP * Math.sin(1.36) * 1.004, 0.007, 6, 128)
+    accent.rotateX(Math.PI / 2)
+    accent.translate(0, CAP * Math.cos(1.36), 0)
+    const lug = new THREE.BoxGeometry(0.15, 0.13, 0.15)
+    const plate = new THREE.CylinderGeometry(1.08, 1.08, 0.05, 96)
+    const plateRing = new THREE.TorusGeometry(0.98, 0.009, 6, 128)
+    plateRing.rotateX(Math.PI / 2)
+    const rod = new THREE.CylinderGeometry(0.018, 0.018, PLATE * 2, 10)
+    const stub = new THREE.CylinderGeometry(0.034, 0.034, TIP - PLATE, 16)
+    const collar = new THREE.CylinderGeometry(0.075, 0.12, 0.12, 24)
+    const suspension = new THREE.CylinderGeometry(0.011, 0.011, 7, 8)
+    const weight = new THREE.ConeGeometry(0.075, 0.26, 24)
+    const pin = new THREE.BoxGeometry(0.1, 0.075, 0.1)
+    const rings = [ring(RING_A, 0.032, 56), ring(RING_B, 0.028, 48)]
     const orbit = new Float32Array(motes * 3)
     let s = 91
     const next = () => { s = (s * 16807) % 2147483647; return s / 2147483647 }
-    for (let i = 0; i < motes; i++) orbit.set([1.4 + next() * 2.2, (next() - 0.5) * 3.2, next()], i * 3)
+    for (let i = 0; i < motes; i++) orbit.set([1.5 + next() * 2.2, (next() - 0.5) * 3.2, next()], i * 3)
     const cloud = new THREE.BufferGeometry()
     cloud.setAttribute('position', new THREE.BufferAttribute(new Float32Array(motes * 3), 3))
     cloud.setAttribute('orbit', new THREE.BufferAttribute(orbit, 3))
@@ -200,11 +229,12 @@ export function NovaCore({ reveal, motes = 700 }: { reveal: () => number; motes?
     const shaft = new THREE.CylinderGeometry(0.2, 0.2, 9, 24, 1, true)
     const shaftMaterial = shader(
       `varying vec2 vUv; varying vec3 vPos; varying vec3 vN; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vPos = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
-      `uniform float power; uniform float time; varying vec2 vUv; varying vec3 vPos; varying vec3 vN; void main(){ float f = pow(abs(dot(normalize(cameraPosition - vPos), normalize(vN))), 2.0); float ends = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.65, vUv.y); float run = 0.75 + 0.25 * sin(vUv.y * 60.0 - time * 3.0); gl_FragColor = vec4(vec3(0.42,0.36,1.0) * f * ends * run * power * 0.55, 1.0); }`,
+      `uniform float power; uniform float time; varying vec2 vUv; varying vec3 vPos; varying vec3 vN; void main(){ float f = pow(abs(dot(normalize(cameraPosition - vPos), normalize(vN))), 2.0); float ends = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.65, vUv.y); float run = 0.75 + 0.25 * sin(vUv.y * 60.0 - time * 3.0); gl_FragColor = vec4(vec3(0.42,0.36,1.0) * f * ends * run * power * 0.4, 1.0); }`,
       light,
     )
+    const geometries = [core, cap, rim, ...seams, accent, lug, plate, plateRing, rod, stub, collar, suspension, weight, pin, cloud, plane, shaft]
     return {
-      uniforms, gold, steel, shell, lit, core, petals, rings, cloud, plane, shaft,
+      uniforms, gold, steel, gunmetal, lit, band, geometries, core, cap, rim, seams, accent, lug, plate, plateRing, rod, stub, collar, suspension, weight, pin, rings, cloud, plane, shaft,
       shaftMaterial,
       coreMaterial: shader(coreVertex, coreFragment),
       haloMaterial: shader(billboardVertex, haloFragment, light),
@@ -213,69 +243,92 @@ export function NovaCore({ reveal, motes = 700 }: { reveal: () => number; motes?
   }, [motes])
   useLayoutEffect(() => {
     const env = studio(gl)
-    for (const m of [built.gold, built.steel, built.shell]) { m.envMap = env.texture; m.needsUpdate = true }
+    for (const m of [built.gold, built.steel, built.gunmetal]) { m.envMap = env.texture; m.needsUpdate = true }
     return () => env.dispose()
   }, [built, gl])
   useLayoutEffect(() => () => {
-    for (const x of [built.gold, built.steel, built.shell, built.lit, built.core, built.cloud, built.plane, built.shaft, built.coreMaterial, built.haloMaterial, built.moteMaterial, built.shaftMaterial]) x.dispose()
-    built.petals.forEach((p) => { p.body.dispose(); p.rim.dispose() })
+    for (const x of [built.gold, built.steel, built.gunmetal, built.lit, built.band, built.coreMaterial, built.haloMaterial, built.moteMaterial, built.shaftMaterial]) x.dispose()
+    built.geometries.forEach((g) => g.dispose())
     built.rings.forEach((r) => { r.metal.dispose(); r.glow.dispose() })
   }, [built])
 
-  const petals = useRef<(THREE.Group | null)[]>([])
-  const rings = useRef<(THREE.Group | null)[]>([])
+  const upper = useRef<THREE.Group>(null)
+  const lower = useRef<THREE.Group>(null)
+  const turning = useRef<(THREE.Group | null)[]>([])
   const heart = useRef<THREE.Group>(null)
+  const equator = useRef<THREE.Mesh>(null)
   const eased = useRef(0)
+  const spin = useRef([0, 0])
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime
-    eased.current += (reveal() - eased.current) * (1 - Math.exp(-Math.min(delta, 0.1) * 3))
+    const dt = Math.min(delta, 0.1)
+    eased.current += (reveal() - eased.current) * (1 - Math.exp(-dt * 3))
     const k = eased.current
     built.uniforms.time.value = t
-    built.uniforms.power.value = 0.14 + smooth(0.28, 0.92, k) * 0.86
+    // 1. the light comes up on the metal and in the core
+    const light = smooth(0.0, 0.5, k)
+    built.uniforms.power.value = 0.14 + smooth(0.34, 0.92, k) * 0.86
     built.uniforms.scale.value = height * dpr
-    const open = smooth(0.32, 0.94, k)
-    built.petals.forEach((p, i) => {
-      const g = petals.current[i]
+    for (const m of [built.gold, built.steel]) m.envMapIntensity = (m === built.gold ? 0.4 : 0.45) + light * (m === built.gold ? 0.9 : 0.95)
+    built.gunmetal.envMapIntensity = 0.5 + light * 1.4
+    // 2. the two halves of the shell part along the rods, the upper one up and the lower one down, with a slight settle
+    const open = smooth(0.3, 0.8, k)
+    const breathe = open * Math.sin(t * 0.6) * 0.008
+    if (upper.current) upper.current.position.y = open * TRAVEL + breathe
+    if (lower.current) lower.current.position.y = -open * TRAVEL - breathe
+    // 3. the band of light between them, and the rings spin up to their own slow paces
+    built.band.opacity = smooth(0.5, 0.9, k) * 0.9
+    if (equator.current) equator.current.scale.setScalar(0.9 + smooth(0.5, 1, k) * 0.1)
+    const settle = smooth(0.45, 1, k)
+    const pace = [0.16, -0.1]
+    turning.current.forEach((g, i) => {
       if (!g) return
-      const bloom = open * (1.18 + 0.05 * Math.sin(t * 0.7 + i * 0.8))
-      g.quaternion.setFromAxisAngle(p.axis, -bloom)
-      g.position.set(p.hinge.x * (1 + open * 0.42), p.hinge.y - open * 0.22, p.hinge.z * (1 + open * 0.42))
+      spin.current[i]! += dt * pace[i]! * (0.15 + settle * 0.85)
+      g.rotation.y = spin.current[i]! + (i === 0 ? 0.6 : 2.2)
     })
-    const settle = smooth(0, 0.7, k)
-    const aim: [number, number, number][] = [[1.32, 0.25, 0.1], [0.42, 0.75, 0.2], [1.72, -0.3, -0.55]]
-    rings.current.forEach((g, i) => {
-      if (!g) return
-      const [x, y, z] = aim[i]!
-      // from lying flat and still to their own tilts, each turning at its own pace
-      g.rotation.set(Math.PI / 2 + (x - Math.PI / 2) * settle + Math.sin(t * 0.23 + i * 2) * 0.12 * settle, y * settle + t * (0.12 - i * 0.07) * settle, z * settle)
-      g.children.forEach((c) => (c.rotation.z = t * (i % 2 ? -0.16 : 0.2) * (0.3 + settle)))
-      g.scale.setScalar(0.72 + 0.28 * settle)
-    })
-    if (heart.current) {
-      heart.current.rotation.y = t * 0.14
-      heart.current.position.y = Math.sin(t * 0.55) * 0.05
-    }
+    if (heart.current) heart.current.rotation.y = t * 0.14
   })
+
+  // one shell half; the lower one is the upper one turned over
+  const half = (group: React.RefObject<THREE.Group | null>, flip = false) => (
+    <group ref={group}>
+      <group rotation-x={flip ? Math.PI : 0}>
+        <mesh geometry={built.cap} material={built.gunmetal} />
+        <mesh geometry={built.rim} material={built.gold} />
+        {built.seams.map((g, i) => <mesh key={i} geometry={g} material={built.gold} />)}
+        <mesh geometry={built.accent} material={built.lit} />
+        {RODS.map((a) => <mesh key={a} geometry={built.lug} material={built.steel} position={[Math.cos(a) * 0.93, 0.02, Math.sin(a) * 0.93]} rotation-y={-a} />)}
+      </group>
+    </group>
+  )
 
   return (
     <group>
+      {/* the fixed frame */}
+      {[1, -1].map((s) => (
+        <group key={s}>
+          <mesh geometry={built.plate} material={built.steel} position={[0, s * PLATE, 0]} />
+          <mesh geometry={built.plateRing} material={built.lit} position={[0, s * (PLATE - 0.03), 0]} />
+          <mesh geometry={built.stub} material={built.steel} position={[0, s * (PLATE + TIP) / 2, 0]} />
+          <mesh geometry={built.collar} material={built.gold} position={[0, s * (PLATE + 0.06), 0]} rotation-x={s > 0 ? 0 : Math.PI} />
+        </group>
+      ))}
+      {RODS.map((a) => <mesh key={a} geometry={built.rod} material={built.steel} position={[Math.cos(a) * 0.97, 0, Math.sin(a) * 0.97]} />)}
+      <mesh geometry={built.suspension} material={built.steel} position={[0, TIP + 3.5, 0]} />
+      <mesh geometry={built.weight} material={built.gold} position={[0, -TIP - 0.1, 0]} rotation-x={Math.PI} />
+      {/* the core and its shell */}
       <group ref={heart}>
         <mesh geometry={built.core} material={built.coreMaterial} />
-        {built.petals.map((p, i) => (
-          <group key={i} ref={(g) => { petals.current[i] = g }} position={p.hinge}>
-            <mesh geometry={p.body} material={built.shell} />
-            <mesh geometry={p.rim} material={built.gold} />
-          </group>
-        ))}
-        <mesh position={[0, -1.02, 0]} material={built.gold}><cylinderGeometry args={[0.2, 0.07, 0.34, 32]} /></mesh>
-        <mesh position={[0, 1.06, 0]} material={built.gold}><cylinderGeometry args={[0.05, 0.16, 0.26, 32]} /></mesh>
       </group>
+      <mesh ref={equator} material={built.band} rotation-x={Math.PI / 2}><torusGeometry args={[0.8, 0.012, 8, 128]} /></mesh>
+      {half(upper)}
+      {half(lower, true)}
+      {/* the rings, pinned at their poles to the stubs */}
       {built.rings.map((r, i) => (
-        <group key={i} ref={(g) => { rings.current[i] = g }}>
-          <group>
-            <mesh geometry={r.metal} material={i === 1 ? built.steel : built.gold} />
-            <mesh geometry={r.glow} material={built.lit} />
-          </group>
+        <group key={i} ref={(g) => { turning.current[i] = g }}>
+          <mesh geometry={r.metal} material={i === 0 ? built.gold : built.steel} />
+          <mesh geometry={r.glow} material={built.lit} />
+          {[1, -1].map((s) => <mesh key={s} geometry={built.pin} material={built.gold} position={[0, s * (i === 0 ? RING_A : RING_B), 0]} />)}
         </group>
       ))}
       <mesh geometry={built.shaft} material={built.shaftMaterial} renderOrder={9} />

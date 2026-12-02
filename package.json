@@ -13,8 +13,6 @@
     "pages": "node scripts/make-pages.mjs",
     "screens": "node scripts/concept-screens.mjs",
     "stills": "node scripts/stills.mjs",
-    "cars": "node scripts/showcase-assets.mjs",
-    "website-images": "node scripts/website-images.mjs",
     "frontline-stills": "node scripts/frontline-stills.mjs",
     "test": "node --test tests/unit/*.test.mjs",
     "test:e2e": "node tests/e2e/site.mjs && node tests/e2e/forms.mjs && node tests/e2e/voice.mjs"

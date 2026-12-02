@@ -45,7 +45,7 @@ test('every page in the sitemap exists, with a title of its own', () => {
 test('the pictures the pages ask for are there', () => {
   const rooms = ['arrival', 'atrium', 'gallery', 'martian', 'nova', 'systems', 'games', 'websites', 'packages', 'start']
   for (const r of rooms) for (const shape of ['wide', 'tall']) assert.ok(existsSync(here(`public/images/rooms/${r}-${shape}.webp`)), `${r}-${shape}`)
-  for (const d of ['automotive', 'home-services', 'ecommerce']) for (const n of [d, `${d}-phone`]) assert.ok(existsSync(here(`public/images/websites/${n}.webp`)), n)
+  for (const d of ['automotive', 'home-services', 'real-estate']) for (const n of [d, `${d}-phone`]) assert.ok(existsSync(here(`public/images/websites/${n}.webp`)), n)
   for (const shape of ['wide', 'tall']) assert.ok(existsSync(here(`public/images/rooms/frontline-${shape}.webp`)), `frontline-${shape}`)
 })
 

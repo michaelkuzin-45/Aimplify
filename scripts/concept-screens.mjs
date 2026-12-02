@@ -1,5 +1,5 @@
 // Photographs the three demonstration websites: the pictures in the showroom, and the screens that hang in the atrium.
-//   npm run dev   (in another window), then  npm run website-images  once, then  npm run screens
+//   npm run dev   (in another window), then  npm run screens
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
@@ -17,8 +17,8 @@ async function take(demo, phone, hash = '') {
   const page = await context.newPage()
   // ?embed leaves AimPlify's own bar off, so the picture is of the demonstration alone
   await page.goto(`${BASE}/websites/${demo}?embed=1${hash}`, { waitUntil: 'networkidle' })
-  if (demo === 'automotive' && !hash) await page.waitForSelector('.stage.is-ready', { timeout: 60000 })
-  if (demo === 'ecommerce' && (!hash || hash.includes('bookshelf'))) await page.waitForSelector('.ec-canvas canvas', { timeout: 60000 })
+  await page.waitForSelector('main img', { timeout: 6000 }).catch(() => {})
+  await page.evaluate(() => Promise.all([...document.images].filter((i) => i.loading !== 'lazy').map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r })))))
   await page.waitForTimeout(3800)
   const picture = await page.screenshot({ type: 'png' })
   await context.close()
@@ -29,7 +29,7 @@ async function save(buffer, file, width, quality = 82) {
   console.log(file, `${info.width}x${info.height}`, `${(info.size / 1024).toFixed(0)} KB`)
 }
 
-const IDS = ['automotive', 'home-services', 'ecommerce']
+const IDS = ['automotive', 'home-services', 'real-estate']
 const wide = {}
 const tall = {}
 for (const id of IDS) {
@@ -43,11 +43,11 @@ for (const id of IDS) {
 const screens = {
   main: [wide.automotive, 1280],
   n1: [wide['home-services'], 1040],
-  n2: [wide.ecommerce, 1040],
+  n2: [wide['real-estate'], 1040],
   s1: [await take('home-services', false, '#automation'), 1040],
-  s2: [await take('ecommerce', false, '#product-bookshelf'), 1040],
+  s2: [await take('real-estate', false, '#property-modern-terrace'), 1040],
   m1: [tall.automotive, 620],
-  m2: [tall['home-services'], 620],
+  m2: [tall['real-estate'], 620],
 }
 for (const [name, [buffer, width]] of Object.entries(screens)) await save(buffer, `public/images/screens/${name}.webp`, width, 80)
 await browser.close()

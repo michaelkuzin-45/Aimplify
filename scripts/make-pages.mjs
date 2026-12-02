@@ -12,9 +12,9 @@ const packages = [
 ]
 
 const demos = [
-  { id: 'automotive', name: 'Luxury Automotive Website Demo', colour: '#0a0a0c', desc: 'A conceptual AimPlify website demonstration: a premium exotic car rental site with a live 3D showroom, fleet pages, a reservation request and an automation example.' },
+  { id: 'automotive', name: 'Luxury Automotive Website Demo', colour: '#0a0a0c', desc: 'A conceptual AimPlify website demonstration: a premium exotic car rental site with photo galleries, a reservation request and an automated follow-up example.' },
   { id: 'home-services', name: 'Home Services Website Demo', colour: '#12304f', desc: 'A conceptual AimPlify website demonstration: a heating and cooling company site with services, estimate and scheduling forms and a scheduling workflow.' },
-  { id: 'ecommerce', name: 'Premium E-Commerce Website Demo', colour: '#f6f2ec', desc: 'A conceptual AimPlify website demonstration: a premium home-audio store with a 3D product viewer, comparison, a demo cart and an order workflow.' },
+  { id: 'real-estate', name: 'Premium Real Estate Website Demo', colour: '#fbfaf7', desc: 'A conceptual AimPlify website demonstration: a luxury real estate site with search, photo galleries, a viewing-request calendar and an appointment workflow.' },
 ]
 
 const pages = [
@@ -101,7 +101,7 @@ mount(<${name} />)
 const fonts = {
   automotive: ['@fontsource-variable/cormorant-garamond', '@fontsource-variable/jost'],
   'home-services': ['@fontsource/barlow-condensed/latin-600.css', '@fontsource/barlow-condensed/latin-700.css', '@fontsource/barlow/latin-400.css', '@fontsource/barlow/latin-500.css', '@fontsource/barlow/latin-600.css', '@fontsource/barlow/latin-700.css'],
-  ecommerce: ['@fontsource-variable/cormorant-garamond', '@fontsource-variable/jost'],
+  'real-estate': ['@fontsource-variable/cormorant-garamond', '@fontsource-variable/jost'],
 }
 for (const d of demos) {
   writeFileSync(new URL(`../src/entries/website-${d.id}.tsx`, import.meta.url), `${fonts[d.id].map((f) => `import '${f}'\n`).join('')}import { mountDemo } from '@/websites/shared/demo'

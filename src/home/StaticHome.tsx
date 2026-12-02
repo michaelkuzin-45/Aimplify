@@ -56,7 +56,7 @@ export default function StaticHome({ onShow3D }: { onShow3D: () => void }) {
               <p className="panel-text">{r.text}</p>
               {r.id === 'websites' && (
                 <div className="strip" role="list" aria-label="Demonstration websites">
-                  {DEMOS.map((d) => <figure key={d.id} role="listitem"><a href={d.href}><img src={`/images/showcase/${d.id}.webp`} alt={`${d.name}`} loading="lazy" width={760} height={475} /></a><figcaption>{d.short}: {d.kind}</figcaption></figure>)}
+                  {DEMOS.map((d) => <figure key={d.id} role="listitem"><a href={d.href}><img src={`/images/websites/${d.id}.webp`} alt={`${d.name}`} loading="lazy" width={760} height={475} /></a><figcaption>{d.short}: {d.kind}</figcaption></figure>)}
                 </div>
               )}
               <div className="panel-actions">{r.actions.map(action)}{i === 0 && offer3D && <Btn onClick={onShow3D}>Show the 3D tour</Btn>}</div>

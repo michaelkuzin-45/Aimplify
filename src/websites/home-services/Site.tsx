@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { DemoBar, DemoForm, useView } from '../shared/demo'
 import { AutomationFlow, Card, Message } from '../shared/Automation'
-import { HeroArt, Icon } from './Art'
+import { Icon } from './Art'
+import { Credits, creditFor } from '../shared/Credits'
 import './home-services.css'
 
 interface Service { id: string; name: string; short: string; intro: string; includes: string[]; signs: string[]; faq: [string, string][] }
@@ -13,8 +14,17 @@ const SERVICES: Service[] = [
   { id: 'maintenance', name: 'Seasonal maintenance', short: 'A tune-up before the busy season.', intro: 'A regular check keeps small issues from becoming service calls, and records what was done.', includes: ['Inspection and cleaning', 'Performance and safety checks', 'A written summary of the system’s condition', 'A reminder when the next visit is due'], signs: ['It has been a year since the last check', 'The system is new to you', 'You rent the property out', 'Before the first hot or cold stretch'], faq: [['How often should it be done?', 'Many homeowners schedule a visit for cooling and another for heating each year.'], ['Will I be reminded?', 'Yes. This is one of the examples in the automation demonstration.']] },
   { id: 'air-quality', name: 'Indoor air quality', short: 'Filtration, humidity and ventilation.', intro: 'Practical improvements for the air in the home, matched to what the household needs.', includes: ['An assessment of the home’s airflow', 'Filter and purifier options', 'Humidity control advice', 'Installation and a follow-up check'], signs: ['Dust that returns quickly', 'Dry or humid rooms', 'Allergy concerns', 'Stale or musty air'], faq: [['Does this replace regular filters?', 'No. It works alongside regular maintenance.']] },
 ]
+const IMG = (name: string) => `/images/websites/home-services/${name}.webp`
+/** The photograph that goes with each service (illustrative; credited on the Photo credits page). */
+const PHOTO: Record<string, [string, string, string]> = {
+  'ac-repair': ['indoor-unit', 'A wall-mounted indoor air conditioning unit', '50% 50%'],
+  'heating-repair': ['thermostat', 'A thermostat on a heating pipe', '50% 40%'],
+  installation: ['garden', 'A home with a planted garden', '50% 60%'],
+  maintenance: ['electrician', 'A technician working on a control panel', '50% 40%'],
+  'air-quality': ['kitchen', 'A bright, comfortable room in a home', '50% 30%'],
+}
 const AREAS = ['Your City', 'Nearby Town', 'North Area', 'South Area', 'County Line']
-const VIEWS = ['home', 'services', ...SERVICES.map((s) => `service-${s.id}`), 'estimate', 'schedule', 'contact', 'automation'] as const
+const VIEWS = ['home', 'services', ...SERVICES.map((s) => `service-${s.id}`), 'estimate', 'schedule', 'contact', 'automation', 'credits'] as const
 type View = (typeof VIEWS)[number]
 const WINDOWS = ['Morning (8 to 12)', 'Afternoon (12 to 4)', 'Evening (4 to 7)']
 const PHONE = '(555) 010-0100'
@@ -131,7 +141,7 @@ export function Site() {
                 <ul className="hs-trust"><li>Credentials and license number go here</li><li>Insurance information goes here</li><li>Manufacturer certifications go here</li></ul>
               </div>
               <div className="hs-heroside">
-                <HeroArt />
+                <figure className="hs-photo"><img src={IMG('home')} alt="A white house with a pitched roof and a lawn, on a sunny day" width="1024" height="680" fetchPriority="high" /><figcaption>Photo for illustration</figcaption></figure>
                 <form className="hs-quick" onSubmit={(e) => { e.preventDefault(); open('schedule') }}>
                   <h2>Book a visit</h2>
                   <label><span>What do you need?</span><select value={quick} onChange={(e) => setQuick(e.target.value)}><option value="">Choose a service</option>{SERVICES.map((s) => <option key={s.id}>{s.name}</option>)}</select></label>
@@ -141,11 +151,16 @@ export function Site() {
             </section>
             <section className="hs-section" aria-labelledby="hs-sv">
               <h2 id="hs-sv">Our services</h2>
-              <ul className="hs-cards">{SERVICES.map((s) => <li key={s.id}><button type="button" onClick={() => open(`service-${s.id}` as View)}><Icon id={s.id} /><strong>{s.name}</strong><span>{s.short}</span><em>Learn about {s.name.toLowerCase()}</em></button></li>)}</ul>
+              <ul className="hs-cards">{SERVICES.map((s) => <li key={s.id}><button type="button" onClick={() => open(`service-${s.id}` as View)}><span className="hs-card-photo"><img src={IMG(PHOTO[s.id]![0])} alt="" loading="lazy" width="600" height="400" style={{ objectPosition: PHOTO[s.id]![2] }} /></span><Icon id={s.id} /><strong>{s.name}</strong><span>{s.short}</span><em>Learn about {s.name.toLowerCase()}</em></button></li>)}</ul>
             </section>
             <section className="hs-section hs-how" aria-labelledby="hs-how">
               <h2 id="hs-how">How it works</h2>
               <ol>{[['Tell us what is happening', 'Pick a service and a time that suits you.'], ['We confirm', 'A person confirms the appointment and the arrival window.'], ['The technician arrives', 'You get a clear diagnosis and options before work starts.'], ['We follow up', 'A summary and a reminder for next season.']].map(([a, b], i) => <li key={a}><b>{i + 1}</b><h3>{a}</h3><p>{b}</p></li>)}</ol>
+            </section>
+            <section className="hs-section hs-comfort" aria-labelledby="hs-c">
+              <div className="hs-comfort-words"><h2 id="hs-c">A home that stays comfortable</h2><p>The work is mostly out of sight. What you notice is a house that is the right temperature in every room, with air that feels fresh and bills you can plan for.</p><button type="button" className="hs-btn" onClick={() => open('schedule')}>Schedule service</button></div>
+              <img src={IMG('kitchen')} alt="A bright kitchen and dining nook with large windows" loading="lazy" width="960" height="1440" />
+              <img src={IMG('garden')} alt="A gabled home with green cladding and a lawn" loading="lazy" width="1024" height="768" />
             </section>
             <section className="hs-section hs-split">
               <div><h2>Where we work</h2><p>A real site lists its cities here. These are placeholders.</p><ul className="hs-areas">{AREAS.map((a) => <li key={a}>{a}</li>)}</ul></div>
@@ -159,7 +174,7 @@ export function Site() {
           <section className="hs-section hs-page" aria-labelledby="hs-h">
             <h1 id="hs-h">Services</h1>
             <p className="hs-lead">Choose a service for details, or go straight to scheduling.</p>
-            <ul className="hs-cards">{SERVICES.map((s) => <li key={s.id}><button type="button" onClick={() => open(`service-${s.id}` as View)}><Icon id={s.id} /><strong>{s.name}</strong><span>{s.short}</span><em>Details</em></button></li>)}</ul>
+            <ul className="hs-cards">{SERVICES.map((s) => <li key={s.id}><button type="button" onClick={() => open(`service-${s.id}` as View)}><span className="hs-card-photo"><img src={IMG(PHOTO[s.id]![0])} alt="" loading="lazy" width="600" height="400" style={{ objectPosition: PHOTO[s.id]![2] }} /></span><Icon id={s.id} /><strong>{s.name}</strong><span>{s.short}</span><em>Details</em></button></li>)}</ul>
           </section>
         )}
 
@@ -168,6 +183,7 @@ export function Site() {
             <button type="button" className="hs-back" onClick={() => open('services')}>‹ All services</button>
             <h1 id="hs-h">{service.name}</h1>
             <p className="hs-lead">{service.intro}</p>
+            <figure className="hs-service-photo"><img src={IMG(PHOTO[service.id]![0])} alt={PHOTO[service.id]![1]} width="1200" height="500" style={{ objectPosition: PHOTO[service.id]![2] }} /><figcaption>{PHOTO[service.id]![1]} · Photo: {creditFor(IMG(PHOTO[service.id]![0]))}</figcaption></figure>
             <div className="hs-cols">
               <div><h2>What is included</h2><ul className="hs-list">{service.includes.map((i) => <li key={i}>{i}</li>)}</ul></div>
               <div><h2>Signs you may need it</h2><ul className="hs-list">{service.signs.map((i) => <li key={i}>{i}</li>)}</ul></div>
@@ -202,13 +218,15 @@ export function Site() {
           </section>
         )}
 
+        {view === 'credits' && <Credits folder="home-services" className="hs-section hs-page hs-credits" />}
+
         {view === 'automation' && (
           <AutomationFlow heading="From service request to follow-up" intro="This is the behind-the-scenes view: how a request moves through a scheduling board. Step through it, or run the simulation." steps={FLOW}
             benefits={['Fewer missed inquiries', 'Faster responses to customers', 'Scheduling that is organised in one place', 'Less administrative work for the office', 'Reminders that go out without anyone remembering']} />
         )}
       </main>
 
-      <footer className="hs-foot"><p><strong>Home Services Website Demo.</strong> A conceptual example made by AimPlify. It is not a real business: names, numbers, areas and credentials are placeholders, and no appointment is booked.</p></footer>
+      <footer className="hs-foot"><p><strong>Home Services Website Demo.</strong> A conceptual example made by AimPlify. It is not a real business: names, numbers, areas and credentials are placeholders, and no appointment is booked. Photographs are for illustration. <button type="button" className="hs-credit-link" onClick={() => open('credits')}>Photo credits</button></p></footer>
       <div className="hs-bar" style={{ '--bar': '56px' } as CSSProperties}><button type="button" onClick={() => open('contact')}>Call</button><button type="button" onClick={() => open('schedule')}>Schedule service</button></div>
       <DemoBar name="Home Services Website Demo" />
     </div>

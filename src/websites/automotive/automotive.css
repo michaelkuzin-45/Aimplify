@@ -1,12 +1,13 @@
-:root { --accent: #c9a96a; --on-accent: #17120a; --corner: 2px; --paper: #0d0d0f; --text: #f3efe8; --card: rgba(255, 255, 255, 0.04); --rule: rgba(255, 255, 255, 0.16); --field: rgba(255, 255, 255, 0.05); color-scheme: dark; }
+/* Luxury Automotive demonstration: black stone, ivory type, brass. Cormorant headings, Jost text, photographs doing the work. */
+:root { --accent: #c9a96a; --on-accent: #17120a; --corner: 2px; --paper: #0d0d0f; --text: #f3efe8; --card: rgba(255, 255, 255, 0.04); --rule: rgba(255, 255, 255, 0.16); --field: rgba(255, 255, 255, 0.05); --muted: #b3ada1; color-scheme: dark; }
 html { scroll-behavior: smooth; }
-html, body { background: #0a0a0c; color: var(--text); font-family: 'Jost Variable', system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
-h1, h2, h3, .au-brand { font-family: 'Cormorant Garamond Variable', Georgia, serif; font-weight: 500; line-height: 1.04; letter-spacing: 0.01em; text-wrap: balance; }
+html, body { background: #0a0a0c; color: var(--text); font-family: 'Jost Variable', Jost, system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
+h1, h2, h3, .au-brand { font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif; font-weight: 500; line-height: 1.04; letter-spacing: 0.01em; text-wrap: balance; }
 h1 { font-size: clamp(2.6rem, 5.6vw, 5rem); }
 h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); }
 h3 { font-size: 1.5rem; }
 .au { padding-bottom: var(--bar); }
-.au-head { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 72px; padding: 0 clamp(16px, 4vw, 56px); background: linear-gradient(rgba(10, 10, 12, 0.92), rgba(10, 10, 12, 0)); }
+.au-head { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 72px; padding: 0 clamp(16px, 4vw, 56px); background: linear-gradient(rgba(10, 10, 12, 0.92), rgba(10, 10, 12, 0.55) 70%, transparent); backdrop-filter: blur(6px); }
 .au-brand { display: grid; text-align: left; background: none; border: 0; font-size: 1.55rem; letter-spacing: 0.16em; text-transform: uppercase; min-height: 44px; }
 .au-brand small { font-family: 'Jost Variable', sans-serif; font-size: 0.62rem; letter-spacing: 0.22em; color: var(--accent); margin-top: -2px; }
 .au-head nav { display: flex; align-items: center; gap: 2px; }
@@ -20,111 +21,128 @@ main { animation: au-in 0.7s both; }
 @keyframes au-in { from { opacity: 0; } }
 .au-kicker { color: var(--accent); letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.8rem; font-weight: 600; }
 .au-solid, .au-ghost { min-height: 52px; padding: 0 28px; border-radius: var(--corner); font-weight: 600; letter-spacing: 0.03em; border: 1px solid var(--accent); }
-.au-solid { background: var(--accent); color: var(--on-accent); }
-.au-ghost { background: none; color: var(--text); border-color: var(--rule); }
+.au-solid { background: var(--accent); color: var(--on-accent); transition: filter 0.25s; }
+.au-solid:hover { filter: brightness(1.1); }
+.au-ghost { background: none; color: var(--text); border-color: var(--rule); transition: border-color 0.25s; }
+.au-ghost:hover { border-color: var(--accent); }
 .au-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.au-lead { margin-top: 12px; font-size: 1.15rem; color: var(--muted); max-width: 52ch; }
+.au-link { background: none; border: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; }
+.au-fine { margin-top: 22px; font-size: 0.84rem; color: var(--muted); }
 
-/* the showroom stage: a poster picture, then the live car */
-.stage { position: relative; overflow: hidden; background: #0a0a0c; }
-.stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.7s 0.5s; }
-.stage.is-ready > img { opacity: 0; }
-.studio { position: absolute; inset: 0; opacity: 0; transition: opacity 1s; cursor: grab; }
-.stage.is-ready .studio { opacity: 1; }
-.au-hero { position: relative; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr); align-items: center; min-height: 100svh; padding: 100px clamp(16px, 4vw, 56px) 40px; isolation: isolate; }
-.au-hero-stage { position: absolute; inset: 0; z-index: -1; }
-.au-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 10, 12, 0.9) 24%, transparent 58%); pointer-events: none; }
-.au-hero-words { grid-column: 1; max-width: 560px; }
-.au-hero-words h1 { margin: 10px 0 16px; }
-.au-hero-words p:not(.au-kicker) { color: #cdc6b9; font-size: 1.12rem; max-width: 44ch; }
-.au-drag { position: absolute; right: clamp(16px, 4vw, 56px); bottom: 24px; font-size: 0.82rem; color: #8d877d; }
-.au-section { max-width: 1280px; margin: 0 auto; padding: clamp(56px, 8vw, 112px) clamp(16px, 4vw, 56px); }
-.au-page { padding-top: 120px; min-height: 80svh; }
-.au-lead { margin: 12px 0 28px; color: #bdb6aa; max-width: 56ch; }
-.au-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 32px; }
-.au-grid button { display: grid; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--rule); border-radius: var(--corner); overflow: hidden; transition: border-color 0.4s, transform 0.5s; }
+.au-hero { position: relative; display: grid; align-items: end; min-height: min(100svh, 880px); isolation: isolate; overflow: hidden; }
+.au-hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; animation: au-drift 22s ease-out both; }
+@keyframes au-drift { from { transform: scale(1.08); } }
+.au-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 10, 12, 0.9), rgba(10, 10, 12, 0.55) 45%, rgba(10, 10, 12, 0.1) 75%), linear-gradient(transparent 55%, #0a0a0c); }
+.au-hero-words { max-width: 760px; padding: 120px clamp(16px, 4vw, 56px) clamp(48px, 9vh, 100px); }
+.au-hero-words > p:not(.au-kicker) { margin-top: 16px; font-size: 1.2rem; color: #d6d0c4; max-width: 44ch; }
+.au-hero-words h1 { margin-top: 8px; }
+
+.au-section { max-width: 1360px; margin: 0 auto; padding: clamp(40px, 6vw, 90px) clamp(16px, 4vw, 56px); }
+.au-page { padding-top: 110px; min-height: 80svh; }
+.au-headrow { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.au-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(16px, 2vw, 28px); }
+.au-grid button { display: block; width: 100%; padding: 0; border: 1px solid var(--rule); background: #111113; text-align: left; overflow: hidden; transition: border-color 0.3s, transform 0.4s; }
 .au-grid button:hover { border-color: var(--accent); transform: translateY(-4px); }
-.au-grid img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #111; }
-.au-card-body { display: grid; gap: 4px; padding: 18px 20px 22px; }
-.au-card-body strong { font: 500 1.7rem 'Cormorant Garamond Variable', serif; letter-spacing: 0.04em; }
-.au-card-body small { color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.74rem; }
-.au-card-body span { color: #bdb6aa; font-size: 0.95rem; margin-top: 4px; }
-.au-card-body em { font-style: normal; margin-top: 8px; font-weight: 600; }
-.au-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-.au-chips button { min-height: 44px; padding: 0 18px; background: none; border: 1px solid var(--rule); border-radius: 999px; }
-.au-chips [aria-pressed='true'] { background: var(--text); color: #111; border-color: var(--text); }
-.au-fine { margin-top: 26px; font-size: 0.84rem; color: #8d877d; }
-.au-steps ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 30px; }
-.au-steps li { border-top: 1px solid var(--rule); padding-top: 18px; }
-.au-steps b { font: 300 3rem 'Cormorant Garamond Variable', serif; color: var(--accent); }
-.au-steps p { color: #bdb6aa; }
-.au-split { display: grid; grid-template-columns: 1fr 1.3fr; gap: 48px; align-items: start; border-top: 1px solid var(--rule); }
-.au-split p { margin-top: 12px; color: #bdb6aa; }
+.au-grid img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.9s; }
+.au-grid button:hover img { transform: scale(1.05); }
+.au-card-body { display: grid; gap: 4px; padding: 16px 18px 20px; }
+.au-card-body strong { font: 500 1.5rem/1.1 'Cormorant Garamond Variable', Georgia, serif; }
+.au-card-body small, .au-card-body span { color: var(--muted); font-size: 0.92rem; }
+.au-card-body em { margin-top: 6px; font-style: normal; color: var(--accent); }
+.au-tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin: 24px 0 28px; }
+.au-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.au-chips button { min-height: 44px; padding: 0 20px; border: 1px solid var(--rule); border-radius: 999px; background: none; }
+.au-chips [aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.au-sort { display: grid; gap: 2px; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.au-sort select { min-height: 44px; padding: 0 12px; border: 1px solid var(--rule); background: #111; color: var(--text); font-size: 1rem; text-transform: none; letter-spacing: 0; }
+
+.au-band { position: relative; display: grid; align-items: center; min-height: 520px; isolation: isolate; overflow: hidden; }
+.au-band > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.au-band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 10, 12, 0.92), rgba(10, 10, 12, 0.6) 55%, rgba(10, 10, 12, 0.4)); }
+.au-band > div { max-width: 1360px; width: 100%; margin: 0 auto; padding: 56px clamp(16px, 4vw, 56px); }
+.au-band ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 44px); margin-top: 28px; }
+.au-band li { padding-top: 16px; border-top: 1px solid var(--accent); }
+.au-band b { font: 500 1rem 'Jost Variable', sans-serif; color: var(--accent); }
+.au-band p { margin-top: 6px; color: #d6d0c4; }
+.au-split { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(24px, 5vw, 72px); align-items: start; }
+.au-split p { margin-top: 10px; color: var(--muted); }
+
 .terms { display: grid; gap: 0; }
-.terms div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.terms div { display: flex; justify-content: space-between; gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
 .terms dt { font-weight: 600; }
-.terms dd { color: #bdb6aa; }
-.terms p { margin-top: 10px; font-size: 0.8rem; color: #8d877d; }
-.au-vehicle { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); max-width: 1440px; margin: 0 auto; padding: 100px clamp(16px, 4vw, 56px) 60px; align-items: start; }
-.au-vehicle-stage { position: sticky; top: 90px; }
-.au-vehicle-stage .stage { aspect-ratio: 16 / 11; border: 1px solid var(--rule); }
-.au-angles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
-.au-angles button { min-height: 42px; padding: 0 14px; background: none; border: 1px solid var(--rule); border-radius: 999px; font-size: 0.88rem; }
-.au-angles [aria-pressed='true'] { background: var(--text); color: #111; }
-.au-back { min-height: 44px; background: none; border: 0; color: #bdb6aa; }
-.au-vehicle-info h1 { margin: 6px 0 10px; }
-.au-vehicle-info > p { color: #cdc6b9; }
-.au-price { margin-top: 12px; font-size: 1.1rem; }
-.au-price strong { font: 500 2.2rem 'Cormorant Garamond Variable', serif; }
-.au-paint { border: 0; margin-top: 18px; }
-.au-paint legend { margin-bottom: 8px; font-size: 0.86rem; color: #bdb6aa; }
-.au-paint legend strong { color: var(--text); }
-.au-paint div { display: flex; gap: 8px; }
-.au-paint button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.2); background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5), transparent 36%), var(--c); }
-.au-paint [aria-pressed='true'] { border-color: #fff; transform: scale(1.12); }
-.au-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin: 28px 0; }
-.au-specs div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
-.au-specs dt { color: #8d877d; }
-.reserve { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(20px, 4vw, 56px); align-items: start; }
-.summary { padding: 24px; border: 1px solid var(--rule); border-radius: var(--corner); background: var(--card); position: sticky; top: 96px; }
-.summary-car { margin: 8px 0 14px; font: 500 1.8rem 'Cormorant Garamond Variable', serif; }
-.summary-car span { display: block; font: 400 0.9rem 'Jost Variable', sans-serif; color: var(--accent); }
-.summary dl div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--rule); }
-.summary-total dd { font-weight: 700; font-size: 1.2rem; color: var(--accent); }
+.terms dd { color: var(--muted); text-align: right; max-width: 34ch; }
+.terms > p { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+
+.au-vehicle { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: clamp(24px, 4vw, 64px); max-width: 1500px; margin: 0 auto; padding: 100px clamp(16px, 4vw, 56px) 70px; align-items: start; }
+.au-gallery-stage { position: relative; background: #111; overflow: hidden; }
+.au-gallery-stage img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; animation: au-fade 0.7s both; }
+@keyframes au-fade { from { opacity: 0; transform: scale(1.02); } }
+.au-gallery-stage figcaption { position: absolute; left: 0; bottom: 0; right: 0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 26px 16px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); font-size: 0.9rem; }
+.au-gallery-stage small { color: #cfc8ba; }
+.au-thumbs { display: flex; gap: 8px; margin-top: 8px; }
+.au-thumbs button { display: block; width: 132px; padding: 0; border: 2px solid transparent; background: none; opacity: 0.6; transition: opacity 0.2s; }
+.au-thumbs button:hover, .au-thumbs [aria-current] { opacity: 1; }
+.au-thumbs [aria-current] { border-color: var(--accent); }
+.au-thumbs img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.au-vehicle-info { position: sticky; top: 92px; }
+.au-back { min-height: 44px; margin-bottom: 4px; background: none; border: 0; color: var(--accent); }
+.au-vehicle-info h1 { font-size: clamp(2.3rem, 3.6vw, 3.4rem); margin-top: 6px; }
+.au-price { margin-top: 10px; color: var(--muted); }
+.au-price strong { font: 500 2.1rem/1 'Cormorant Garamond Variable', Georgia, serif; color: #fff; }
+.au-about { margin-top: 24px; max-width: 54ch; color: #d6d0c4; }
+.au-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin: 22px 0; }
+.au-specs div { padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.au-specs dt { font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+.reserve { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr); gap: clamp(24px, 4vw, 56px); margin-top: 30px; align-items: start; }
+.summary { position: sticky; top: 92px; padding: 0 0 22px; border: 1px solid var(--rule); background: var(--card); }
+.summary img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.summary > *:not(img) { margin-inline: 22px; }
+.summary h3 { margin-top: 18px; }
+.summary-car { font-weight: 600; }
+.summary-car span { display: block; font-weight: 400; font-size: 0.9rem; color: var(--muted); }
+.summary dl { margin-top: 10px; }
+.summary dl div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.summary dt { color: var(--muted); }
+.summary-total dd { font: 500 1.6rem 'Cormorant Garamond Variable', Georgia, serif; color: var(--accent); }
 .summary .terms { margin-top: 18px; }
-.summary .terms div { grid-template-columns: 1fr; gap: 2px; }
-.au-contact { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(20px, 4vw, 56px); align-items: start; }
+.au-contact { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: start; }
 .au-details { padding: 24px; border: 1px solid var(--rule); background: var(--card); }
 .au-details dl div { padding: 10px 0; border-bottom: 1px solid var(--rule); }
-.au-details dt { color: #8d877d; font-size: 0.84rem; }
-.au-details small { color: #8d877d; }
-.au-details p { margin-top: 14px; font-size: 0.84rem; color: #8d877d; }
-.au-foot { padding: 28px clamp(16px, 4vw, 56px) 40px; border-top: 1px solid var(--rule); color: #8d877d; font-size: 0.88rem; }
-.au-foot strong { color: var(--text); }
-.au-shot { position: fixed; inset: 0; }
-.au-shot .stage { position: absolute; inset: 0; }
-.studio-loading { display: none; }
-@media (max-width: 860px) {
-  html, body { font-size: 16px; }
-  .au-head { height: 60px; background: rgba(10, 10, 12, 0.94); }
-  .au-brand { font-size: 1.15rem; }
-  .au-menu { display: block; }
-  .au-head nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 8px 16px 18px; background: rgba(10, 10, 12, 0.98); border-bottom: 1px solid var(--rule); }
-  .au-head nav.is-open { display: flex; }
-  .au-head nav button { min-height: 52px; text-align: left; }
-  .au-head nav .au-cta { margin: 8px 0 0; text-align: center; }
-  .au-hero { display: block; min-height: 0; padding: 60px 0 0; }
-  .au-hero-stage { position: relative; inset: auto; z-index: 0; height: 46svh; }
-  .au-hero::after { display: none; }
-  .au-hero-words { padding: 22px 16px 34px; max-width: none; }
-  .au-drag { display: none; }
-  .au-grid, .au-steps ol { grid-template-columns: 1fr; }
-  .au-split, .au-vehicle, .reserve, .au-contact { grid-template-columns: 1fr; gap: 28px; }
-  .au-vehicle { padding-top: 76px; }
-  .au-vehicle-stage { position: relative; top: 0; }
-  .summary { position: static; }
-  .terms div { grid-template-columns: 1fr; gap: 2px; }
-  .au-specs { grid-template-columns: 1fr; }
-  .au-solid, .au-ghost { flex: 1 1 100%; }
+.au-details dt { font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.au-details small { color: var(--muted); }
+.au-details > p { margin-top: 14px; font-size: 0.86rem; color: var(--muted); }
+.au-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 34px clamp(16px, 4vw, 56px); border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.9rem; }
+.au-foot p { max-width: 90ch; }
+.au-foot strong { color: #fff; }
+.au-bar { display: none; }
+.au-credits h1 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
+.au-credits p { margin-top: 10px; max-width: 62ch; color: var(--muted); }
+.credit-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; margin-top: 26px; }
+.credit-list li { display: flex; gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--rule); background: var(--card); }
+.credit-list img { width: 96px; height: 64px; object-fit: cover; flex: none; }
+.credit-list strong { display: block; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.credit-list small { color: var(--muted); font-size: 0.82rem; }
+
+@media (max-width: 980px) {
+  .au-vehicle, .reserve, .au-contact, .au-split { grid-template-columns: 1fr; }
+  .au-vehicle-info, .summary { position: static; }
 }
-@media (prefers-reduced-motion: reduce) { main { animation: none; } html { scroll-behavior: auto; } }
-.au .flow { padding-top: 120px; }
+@media (max-width: 860px) {
+  .au-menu { display: inline-flex; align-items: center; }
+  .au-head nav { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; padding: 10px 16px 18px; background: rgba(10, 10, 12, 0.97); border-bottom: 1px solid var(--rule); }
+  .au-head nav.is-open { display: flex; }
+  .au-head nav button { text-align: left; border-bottom: 1px solid var(--rule); }
+  .au-head nav .au-cta { margin: 10px 0 0; text-align: center; }
+  .au-hero { min-height: 92svh; }
+  .au-hero::after { background: linear-gradient(rgba(10, 10, 12, 0.3), rgba(10, 10, 12, 0.7) 45%, #0a0a0c 96%); }
+  .au-hero-img { object-position: 62% 40%; }
+  .au-band ol, .au-specs { grid-template-columns: 1fr; }
+  .au { padding-bottom: calc(var(--bar) + 64px); }
+  .au-bar { position: fixed; inset: auto 0 var(--bar); z-index: 40; display: grid; grid-template-columns: 1fr 2fr; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(10, 10, 12, 0.96); border-top: 1px solid var(--rule); }
+  .au-bar button { min-height: 46px; border: 1px solid var(--rule); background: none; font-weight: 600; }
+  .au-bar button:last-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+}
+@media (prefers-reduced-motion: reduce) { main, .au-hero-img, .au-gallery-stage img { animation: none; } .au-grid img, .au-grid button { transition: none; } }
+main button, main a, main select, main input { scroll-margin-block: 96px 150px; }

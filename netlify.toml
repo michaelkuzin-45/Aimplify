@@ -63,7 +63,11 @@
   status = 301
 [[redirects]]
   from = "/showcase/halden"
-  to = "/websites/ecommerce"
+  to = "/websites/real-estate"
+  status = 301
+[[redirects]]
+  from = "/websites/ecommerce"
+  to = "/websites/real-estate"
   status = 301
 [[redirects]]
   from = "/games/technology"

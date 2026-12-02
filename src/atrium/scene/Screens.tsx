@@ -18,15 +18,15 @@ const OUT: Record<string, [number, number]> = { '+x': [1, 0], '-x': [-1, 0], '+z
 export const SCREEN_NAMES: Record<string, string> = {
   main: 'Open the Luxury Automotive demo',
   n1: 'Open the Home Services demo',
-  n2: 'Open the E-Commerce demo',
+  n2: 'Open the Real Estate demo',
   s1: 'Home Services: scheduling board',
-  s2: 'E-Commerce: product page',
+  s2: 'Real Estate: property page',
   m1: 'Luxury Automotive on a phone',
-  m2: 'Home Services on a phone',
+  m2: 'Real Estate on a phone',
 }
 
 /** Which demonstration site each screen shows, and so opens. */
-const OPENS: Record<string, DemoId> = { main: 'automotive', n1: 'home-services', n2: 'ecommerce', s1: 'home-services', s2: 'ecommerce', m1: 'automotive', m2: 'home-services' }
+const OPENS: Record<string, DemoId> = { main: 'automotive', n1: 'home-services', n2: 'real-estate', s1: 'home-services', s2: 'real-estate', m1: 'automotive', m2: 'real-estate' }
 
 function Screen({ s, texture, index }: { s: (typeof plan.gallery.screens)[number]; texture: THREE.Texture; index: number }) {
   const [w, h] = s.size as [number, number]
