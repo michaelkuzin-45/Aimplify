@@ -38,10 +38,10 @@ export function FrontlineHero() {
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [phase, setPhase] = useState<Phase>(live ? 'intro' : 'settled')
-  const [station, setStation] = useState(1)
+  const [station, setStation] = useState(-1)
   const [seen, setSeen] = useState(true)
   const box = useRef<HTMLElement>(null)
-  const control = useRef<Control>({ skip: false, replay: 0, station: 1 })
+  const control = useRef<Control>({ skip: false, replay: 0, station: -1 })
   control.current.station = station
   const onReady = useCallback(() => setReady(true), [])
   const onPhase = useCallback((p: Phase) => setPhase(p), [])
@@ -78,8 +78,8 @@ export function FrontlineHero() {
         <Countdown />
         {showing && ready && !intro && (
           <div className="fl-tools" role="group" aria-label="Showroom">
-            {['Left station', 'Centre station', 'Right station'].map((n, i) => <button key={n} type="button" aria-pressed={station === i} onClick={() => setStation(i)}>{n}</button>)}
-            <button type="button" onClick={() => { control.current.replay++; setStation(1) }}>Replay intro</button>
+            {['Whole room', 'Station 1', 'Station 2', 'Station 3', 'Station 4'].map((n, i) => <button key={n} type="button" aria-pressed={station === i - 1} onClick={() => setStation(i - 1)}>{n}</button>)}
+            <button type="button" onClick={() => { control.current.replay++; setStation(-1) }}>Replay intro</button>
           </div>
         )}
         <p className="fl-art">{showing ? 'The monitors show an original concept visualization, not FRONTLINE gameplay.' : 'Concept visualization, not FRONTLINE gameplay.'}</p>

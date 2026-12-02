@@ -53,7 +53,8 @@ are redirected in `netlify.toml`.
 | Martian Nova | `src/nova/` |
 | Demonstration websites | `src/websites/<automotive|home-services|real-estate>/`, shared parts in `src/websites/shared/`, list in `src/content/showcase.ts` |
 | FRONTLINE words, countdown, timeline | `src/pages/GamesPage.tsx`, `src/frontline/Hero.tsx`, `src/content/frontline.ts` |
-| FRONTLINE 3D showroom and the concept scene on its monitors | `src/frontline/Showroom.tsx`, `src/frontline/gameView.ts` |
+| FRONTLINE 3D showroom (drawing, camera) and the concept scene on its screens | `src/frontline/Showroom.tsx`, `src/frontline/roomPlan.ts`, `src/frontline/gameView.ts` |
+| FRONTLINE showroom's room, furniture and computers | `scripts/blender/frontline/room.py` (then bake and pack, below) |
 | Privacy notice | `src/pages/PrivacyPage.tsx` |
 | Request form and where it is sent | `src/components/RequestForm.tsx`, `src/lib/submit.ts` |
 | Page titles, descriptions and addresses | `scripts/make-pages.mjs`, then `npm run pages`; `public/sitemap.xml` |
@@ -104,6 +105,22 @@ with the website through `src/atrium/plan.json`.
    pictures) and `npm run frontline-stills` (the FRONTLINE showroom).
 
 `/blender/` holds the large working files and is not committed.
+
+## The FRONTLINE showroom
+
+An esports studio modelled in code in Blender 5.1: four stations (desk, 32-inch monitor, glass-sided tower with board,
+upright graphics card, cooler, memory, fans and cables, 87-key keyboard, mouse, headset on its stand, gaming chair),
+slatted acoustic walls, wall displays, ceiling light panels and the lettered sign. Every model and texture in it is
+original (made by these scripts); no third-party asset is used, so there is nothing to attribute. The lettering uses
+the site's own Syne typeface.
+
+- `blender -b --factory-startup --python scripts/blender/frontline/room.py -- preview <hero|row|close|pc|chair|wide>`
+  draws a quick still (about a minute).
+- `blender -b --factory-startup --python scripts/blender/frontline/bake.py -- 128 1.0` bakes the light and exports
+  (about 20 minutes on four processor cores). An interrupted bake resumes with a third argument naming what is left,
+  for example `shell,furnish`, as long as the room has not changed.
+- `node scripts/frontline-assets.mjs` packs it into `public/models/frontline`; then `npm run frontline-stills`.
+- `tests/unit/frontline.test.mjs` keeps the camera routes clear of the furniture and walls.
 
 ## Rules kept in the copy
 
