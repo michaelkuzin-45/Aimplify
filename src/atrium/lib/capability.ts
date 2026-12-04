@@ -55,7 +55,7 @@ export const choosePictures = (pictures: boolean) => {
   } catch { /* private window: the address carries the choice */ }
 }
 
-const isPhone = () => window.matchMedia('(max-width: 760px), (max-height: 520px) and (pointer: coarse)').matches
+export const isPhone = () => window.matchMedia('(max-width: 760px), (max-height: 520px) and (pointer: coarse)').matches
 
 export function decideTier(): Tier {
   const params = new URLSearchParams(window.location.search)

@@ -6,6 +6,9 @@ export const STATIONS = [-3.9, -1.3, 1.3, 3.9]
 export const DESK_Z = -3.75
 export const ROOM = { x: [-6, 6], z: [-5.2, 4.6], height: 3.4 } as const
 
+/** The countdown board on the back wall: under the sign's small lettering, above the chairs. */
+export const BOARD = { position: [0.2, 1.745, -5.075], width: 2.95, phoneWidth: 3.2 } as const
+
 export type Key = readonly [position: readonly number[], target: readonly number[], fov: number]
 
 /** The reveal: in from the entrance, along the row, then to the view the page rests on. */

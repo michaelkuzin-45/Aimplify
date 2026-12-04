@@ -7,7 +7,7 @@ const BASE = process.env.BASE ?? 'http://localhost:5190'
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] })
 for (const [shape, tier, viewport, scale, size] of [['wide', 'full', { width: 1280, height: 720 }, 1.5, [1600, 900]], ['tall', 'mobile', { width: 450, height: 900 }, 2, [900, 1800]]]) {
   const page = await (await browser.newContext({ viewport, deviceScaleFactor: scale })).newPage()
-  await page.goto(`${BASE}/games.html?tier=${tier}`)
+  await page.goto(`${BASE}/games.html?tier=${tier}&capture`)
   await page.waitForSelector('.fl-hero.is-live', { timeout: 90000 })
   await page.click('.fl-skip')
   await page.addStyleTag({ content: '.head,.fl-panel,.fl-skip,.fl-hero::after{opacity:0!important;transition:none!important}' })

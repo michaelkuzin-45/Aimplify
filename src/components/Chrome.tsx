@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 export const NAV: { label: string; href: string; children?: { label: string; href: string }[] }[] = [
   { label: 'Websites', href: '/websites.html', children: [{ label: 'Luxury Automotive demo', href: '/websites/automotive' }, { label: 'Home Services demo', href: '/websites/home-services' }, { label: 'Real Estate demo', href: '/websites/real-estate' }] },
+  { label: 'Past Projects', href: '/projects' },
   { label: 'Martian AI', href: '/ai-receptionist.html' },
   { label: 'Automation', href: '/automation.html' },
   { label: 'Pricing', href: '/pricing.html' },
@@ -22,7 +23,7 @@ export function Mark() {
 export function Header({ home = false, onHome, startHref = '/start.html' }: { home?: boolean; onHome?: () => void; startHref?: string }) {
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(false)
-  const path = window.location.pathname.startsWith('/packages/') ? '/pricing.html' : window.location.pathname.startsWith('/websites/') ? '/websites.html' : window.location.pathname.replace(/^(\/[a-z-]+)$/, '$1.html')
+  const path = window.location.pathname.startsWith('/packages/') ? '/pricing.html' : window.location.pathname.startsWith('/websites/') ? '/websites.html' : window.location.pathname.startsWith('/projects') ? '/projects' : window.location.pathname.replace(/^(\/[a-z-]+)$/, '$1.html')
   useEffect(() => {
     if (home) return
     const read = () => setSolid(window.scrollY > 40)

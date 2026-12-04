@@ -8,10 +8,12 @@ import { base, check, done, launch, quiet, shot } from './kit.mjs'
 const PAGES = [
   ['/', 'AimPlify'], ['/websites.html', 'demos'], ['/ai-receptionist.html', 'Martian'], ['/automation.html', 'automation'],
   ['/pricing.html', 'Pricing'], ['/packages/care', 'Care'], ['/packages/care-plus', 'Care Plus'], ['/packages/concierge', 'Concierge'],
+  ['/projects', 'Past projects'], ['/projects/arkommunities', 'Arkommunities'], ['/projects/markov-automotive', 'Markov Automotive'], ['/projects/logistics', 'Logistics'],
   ['/games.html', 'FRONTLINE'], ['/websites/automotive', 'Luxury Automotive'], ['/websites/home-services', 'Home Services'],
   ['/websites/real-estate', 'Real Estate'], ['/start.html', 'Start'], ['/privacy.html', 'Privacy'],
 ]
 const host = new URL(base).hostname
+const CLIENTS = ['https://arkommunities.com/', 'https://markovautomotive.com/']
 const SIZES = {
   computer: { viewport: { width: 1366, height: 768 } },
   phone: { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
@@ -52,14 +54,17 @@ for (const shape of Object.keys(SIZES)) {
     }))
     check(`${name}: fits the width of the screen`, found.wide <= 1, `${found.wide}px over`)
     check(`${name}: has one main heading`, found.h1 === 1, `${found.h1}`)
-    const away = found.hrefs.filter((a) => !a.raw.startsWith('mailto:') && (new URL(a.href).hostname !== host || a.target === '_blank'))
+    const portfolio = path.startsWith('/projects')
+    // the case studies lead to the three clients' own websites, and nowhere else
+    const away = found.hrefs.filter((a) => !a.raw.startsWith('mailto:') && (new URL(a.href).hostname !== host || a.target === '_blank') && !(portfolio && (CLIENTS.includes(a.href) || new URL(a.href).pathname === '/demos/logistics.html') && a.target === '_blank'))
     check(`${name}: no link leaves the site or opens a new tab`, away.length === 0, JSON.stringify(away.slice(0, 3)))
     check(`${name}: no broken pictures`, found.broken.length === 0, found.broken.join(' '))
     check(`${name}: no errors`, t.seen.errors.length === 0, t.seen.errors.slice(0, 3).join(' | '))
     check(`${name}: asks nothing of other sites`, t.seen.outside.length === 0, t.seen.outside.slice(0, 3).join(' '))
-    check(`${name}: no internal report wording`, !/TypeScript|Three\.js|WebGL\b(?! 2)|Rapier|WebAssembly|\bVite\b|November 19|\bv28\b|headless|coding.agent|source snapshot|ElevenLabs\.io|Open on ElevenLabs|Halden|Kestrel|Maraval|Castro|Explore 3D Technology/i.test(found.text))
+    // a case study may say what a client's site is built with
+    check(`${name}: no internal report wording`, portfolio || !/TypeScript|Three\.js|WebGL\b(?! 2)|Rapier|WebAssembly|\bVite\b|November 19|\bv28\b|headless|coding.agent|source snapshot|ElevenLabs\.io|Open on ElevenLabs|Halden|Kestrel|Maraval|Castro|Explore 3D Technology/i.test(found.text))
     check(`${name}: founders section stays gone`, !/\bfounders?\b|meet the team/i.test(found.text))
-    for (const a of found.hrefs) if (/^https?:/.test(a.href)) links.add(a.href)
+    for (const a of found.hrefs) if (/^https?:/.test(a.href) && !CLIENTS.includes(a.href)) links.add(a.href)
     await t.context.close()
   }
 }
@@ -340,11 +345,138 @@ for (const shape of Object.keys(SIZES)) {
   await t.context.close()
 }
 {
+  const t = await open('/#games', 'computer', { reducedMotion: 'reduce' })
+  await t.page.waitForSelector('#games .countdown strong')
+  check('home, as pictures: the games room carries the countdown', (await t.page.locator('#games .countdown strong').count()) === 4)
+  await t.context.close()
+}
+{
   const t = await open('/games.html', 'computer', { reducedMotion: 'reduce' })
   await t.page.waitForSelector('.fl-hero.is-settled')
   check('FRONTLINE: reduced motion shows the picture and all information at once', (await t.page.locator('.showroom-canvas').count()) === 0 && (await t.page.locator('.fl-panel h1').isVisible()) && (await t.page.locator('.fl-skip').count()) === 0)
   await t.context.close()
 }
+// ---------------------------------------------------------------- past projects: the rooftop, the doors, the rooms
+const CASES = [['arkommunities', 'Arkommunities', 'https://arkommunities.com/'], ['markov-automotive', 'Markov Automotive', 'https://markovautomotive.com/'], ['logistics', 'Logistics Command Concept', '/demos/logistics.html']]
+for (const shape of Object.keys(SIZES)) {
+  // phones open on their own gallery; the 3D walk is asked for
+  const t = await open(shape === 'phone' ? '/projects?tier=mobile' : '/projects', shape)
+  const { page } = t
+  const say = (name, ok, extra) => check(`${shape} projects: ${name}`, ok, extra)
+  const wait = (f, arg, ms = 40000) => page.waitForFunction(f, arg, { timeout: ms }).then(() => true).catch(() => false)
+  const ready = () => page.waitForSelector('.pf.is-ready', { timeout: 90000 }).then(() => true).catch(() => false)
+  const atDoors = () => wait(() => document.querySelector('.pf-stops button[aria-current]')?.textContent === 'Project doors')
+  say('the rooftop opens in 3D', await ready())
+  say('the arrival can be skipped', await page.getByRole('button', { name: 'Skip animation' }).click({ timeout: 8000 }).then(() => true).catch(() => false))
+  say('skipping stands the visitor before the doors', await atDoors())
+  await page.waitForTimeout(1200)
+  await shot(page, `projects-doors-${shape}`)
+  await page.locator('.pf-stops button', { hasText: 'Bar' }).click()
+  say('another place on the terrace can be walked to', await wait(() => document.querySelector('.pf-stops button[aria-current]')?.textContent === 'Bar'))
+  await page.waitForTimeout(1500)
+  await shot(page, `projects-bar-${shape}`)
+  for (const [id, client, live] of CASES) {
+    await page.locator('.pf-menu button', { hasText: client }).click()
+    const card = page.locator('.pf-card')
+    say(`${client}: its card gives name, industry, introduction and View project`, (await card.locator('h2').textContent()) === client && (await card.locator('.pf-industry').textContent()).length > 5 && (await card.getByRole('button', { name: 'View project' }).isVisible()))
+    await page.waitForTimeout(1500)
+    await card.getByRole('button', { name: 'View project' }).click()
+    await page.waitForTimeout(2600)
+    await shot(page, `projects-door-${id}-${shape}`)
+    say(`${client}: the door leads to its own address`, await wait((id) => location.pathname === `/projects/${id}`, id))
+    say(`${client}: the room opens`, (await ready()) && (await page.locator('.pf-room h1').textContent()) === client)
+    await page.waitForTimeout(1400)
+    await shot(page, `projects-entering-${id}-${shape}`)
+    await page.getByRole('button', { name: 'Skip animation' }).click({ timeout: 5000 }).catch(() => {})
+    await page.waitForTimeout(900)
+    await page.getByRole('button', { name: id === 'logistics' ? 'View the demonstration' : 'View live website' }).click()
+    const link = page.locator('.pf-portal a')
+    // the counter starts after the first page, so no new tab means none: nothing has opened by itself
+    say(`${client}: its destination is offered as a clearly named link in a new tab, and nothing leaves by itself`, (await link.getAttribute('href')) === live && (await link.getAttribute('target')) === '_blank' && /noopener/.test(await link.getAttribute('rel')) && (await link.textContent()).includes(live.startsWith('/') ? 'demonstration' : new URL(live).hostname) && new URL(page.url()).hostname === host && t.seen.tabs === 0, `${t.seen.tabs} new tabs`)
+    await page.waitForTimeout(2200)
+    await shot(page, `projects-portal-${id}-${shape}`)
+    await page.getByRole('button', { name: 'Stay in the room' }).click()
+    const heads = await page.$$eval('.pf-case h2', (e) => e.map((x) => x.textContent))
+    say(`${client}: the case study has every section`, ['Project overview', 'The challenge', id === 'logistics' ? 'What the demonstration shows' : 'What AimPlify built', 'The work, screen by screen', 'Behind the build', 'Interactive preview', 'Results and outcomes'].every((h) => heads.includes(h)), heads.join(', '))
+    await page.locator('.pf-preview').scrollIntoViewIfNeeded()
+    await page.locator('.pf-toggle button', { hasText: 'Mobile' }).click()
+    say(`${client}: the preview switches to the phone view`, await wait(() => { const i = document.querySelector('.pf-preview--phone .pf-frame img'); return i?.complete && i.naturalWidth === 390 }))
+    await shot(page, `projects-preview-${id}-${shape}`)
+    await page.locator('.pf-case h2').first().scrollIntoViewIfNeeded()
+    await shot(page, `projects-case-${id}-${shape}`)
+    await page.locator('.ex-open').evaluate((e) => e.scrollIntoView({ behavior: 'instant' }))
+    await page.waitForTimeout(1900)
+    await shot(page, `projects-opening-${id}-${shape}`)
+    await page.locator('.ex-desk figcaption button').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await page.waitForTimeout(900)
+    await shot(page, `projects-screens-${id}-${shape}`)
+    await page.locator('.ex-desk figcaption button').click()
+    say(`${client}: the work opens full screen and closes again`, (await page.locator('.ex-full[open]').count()) === 1)
+    await page.keyboard.press('Escape')
+    say(`${client}: Escape closes the full screen view`, await wait(() => !document.querySelector('.ex-full[open]')))
+    await page.locator('.ex-mark-text li button').nth(1).click()
+    say(`${client}: a marked point explains itself`, (await page.locator('.ex-marked button[aria-pressed="true"]').count()) === 1 && (await page.locator('.ex-mark-text li button').nth(1).getAttribute('aria-pressed')) === 'true')
+    if (id === 'logistics') {
+      await page.getByRole('button', { name: 'Show the whole call' }).click()
+      say(`${client}: the illustrative call plays through and is labelled`, (await page.locator('.ex-call li').count()) === 8 && /Illustrative only/.test(await page.textContent('.ex-call')))
+    }
+    say(`${client}: the exhibition ends with a way to start a project`, (await page.locator('.pf-visit a[href="/start.html"]').count()) === 1)
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await page.locator('.pf-ways a', { hasText: 'Return to rooftop' }).click()
+    say(`${client}: Return to rooftop comes back before the doors`, (await wait(() => location.pathname === '/projects')) && (await ready()) && (await atDoors()))
+    await page.waitForTimeout(900)
+  }
+  await page.goBack()
+  say('the browser’s Back button returns to the last room', (await wait(() => location.pathname === '/projects/logistics')) && (await ready()))
+  say('no errors, nothing asked of other sites, nothing sent', t.seen.errors.length === 0 && t.seen.outside.length === 0 && t.seen.posts.length === 0, [...t.seen.errors, ...t.seen.outside, ...t.seen.posts].slice(0, 3).join(' | '))
+  await t.context.close()
+}
+{
+  const t = await open('/projects', 'computer', { reducedMotion: 'reduce' })
+  await t.page.waitForSelector('.pf-list li')
+  check('projects, as pictures: no 3D, three case studies and their live sites', (await t.page.locator('.pf-canvas').count()) === 0 && (await t.page.locator('.pf-list li').count()) === 3 && (await t.page.locator('.pf-list a.pf-live').count()) === 3)
+  await shot(t.page, 'projects-still-computer')
+  await t.page.locator('.pf-list li a.btn').nth(1).click()
+  await t.page.waitForSelector('.pf-case')
+  check('projects, as pictures: a case study reads in full', new URL(t.page.url()).pathname === '/projects/markov-automotive' && (await t.page.locator('.pf-case h2').count()) >= 7 && (await t.page.locator('.pf-heading a.btn--primary').getAttribute('href')) === 'https://markovautomotive.com/')
+  await shot(t.page, 'projects-still-case-computer')
+  await t.context.close()
+}
+{
+  const t = await open('/projects/logistics', 'phone', { reducedMotion: 'reduce' })
+  await t.page.waitForSelector('.pf-case')
+  await shot(t.page, 'projects-still-case-phone')
+  check('projects, as pictures on a phone: fits, and the demonstration says it is one', (await t.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1 && /not a client project|does not exist/.test(await t.page.textContent('main')) && (await t.page.locator('.pf-canvas').count()) === 0)
+  await t.context.close()
+}
+// the phone's own gallery
+for (const [shape, size] of [['upright', { width: 375, height: 740 }], ['sideways', { width: 760, height: 390 }]]) {
+  const t = await open('/projects', 'phone', { viewport: size })
+  await t.page.waitForSelector('.mh-card')
+  await t.page.waitForTimeout(900)
+  await shot(t.page, `projects-hall-${shape}`)
+  check(`phone gallery ${shape}: three exhibitions, no 3D loaded, the 3D walk offered, fits`, (await t.page.locator('.mh-card').count()) === 3 && (await t.page.locator('.pf-canvas').count()) === 0 && (await t.page.getByRole('button', { name: 'Walk the rooftop in 3D' }).count()) === 1 && (await t.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1)
+  for (const [i, [id]] of CASES.entries()) {
+    await t.page.locator('.mh-card').nth(i).evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }))
+    await t.page.waitForTimeout(1500)
+    await shot(t.page, `projects-hall-${shape}-${id}`)
+  }
+  await t.page.locator('.mh-card a.btn').nth(1).click()
+  await t.page.waitForSelector('.pf-case')
+  check(`phone gallery ${shape}: Enter opens that case study`, new URL(t.page.url()).pathname === '/projects/markov-automotive')
+  await t.page.goBack()
+  await t.page.waitForSelector('.mh-card')
+  check(`phone gallery ${shape}: Back returns to the gallery, with no errors`, t.seen.errors.length === 0 && t.seen.outside.length === 0, t.seen.errors.slice(0, 3).join(' | '))
+  await t.context.close()
+}
+{
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  await page.goto(base + '/projects/arkommunities')
+  check('projects without scripts: the whole case study is in the page', (await page.locator('h2', { hasText: 'Results and outcomes' }).isVisible()) && (await page.locator('a[href="https://arkommunities.com/"]').first().isVisible()))
+  await context.close()
+}
+
 // the redirects live in netlify.toml, so they can only be seen on a Netlify address
 if (!/^(localhost|127.0.0.1)$/.test(host)) {
   const r = await (await browser.newContext()).request.get(base + '/games/technology')

@@ -1,0 +1,234 @@
+/* The three exhibitions: one structure, three manners. A twelve-column page, large words, much space, and in each one a
+   single living moment. Arkommunities is limewash, clay and daylight; Markov graphite, steel and red; the logistics
+   demonstration midnight, map lines and blue. */
+.ex { --paper: #0b0c10; --ink: #f2efe9; --soft: #b9b6b0; --rule: rgba(255, 255, 255, 0.16); --word: rgba(255, 255, 255, 0.9); --face: var(--display); --text-face: var(--body); padding: 0 0 clamp(64px, 9vw, 128px); background: var(--paper); color: var(--ink); }
+.ex--arkommunities { --paper: #ece2d0; --ink: #2b2119; --soft: #5d4d3d; --rule: rgba(60, 42, 26, 0.24); --word: #9d5334; --face: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif; color-scheme: light; }
+.ex--markov-automotive { --paper: #0d0e10; --ink: #f4f4f2; --soft: #aeb2b8; --word: #e9eaec; --face: 'Barlow Condensed', 'Arial Narrow', sans-serif; --text-face: 'Barlow', var(--body); }
+.ex--logistics { --paper: #070d1a; --ink: #edf3fc; --soft: #a5b6d0; --rule: rgba(140, 180, 235, 0.2); --word: #cfe2ff; --face: 'Jost Variable', 'Jost', var(--body); --text-face: 'Jost Variable', 'Jost', var(--body); }
+.ex--markov-automotive { background: repeating-linear-gradient(96deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px), var(--paper); }
+.ex--logistics { background: linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 96px, linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 96px 100%, var(--paper); }
+.ex { font-family: var(--text-face); }
+.ex h2, .ex h3 { font-family: var(--face); text-wrap: balance; }
+.ex h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.02; }
+.ex h3 { font-size: 1.4rem; line-height: 1.15; }
+.ex--arkommunities h2 { font-weight: 600; font-size: clamp(2.4rem, 4.4vw, 4.2rem); letter-spacing: -0.01em; }
+.ex--arkommunities h3 { font-size: 1.75rem; font-weight: 600; }
+.ex--markov-automotive h2, .ex--markov-automotive h3 { font-weight: 700; text-transform: uppercase; letter-spacing: 0.005em; }
+.ex--markov-automotive h2 { font-size: clamp(2.4rem, 4.6vw, 4.6rem); line-height: 0.95; }
+.ex--logistics h2, .ex--logistics h3 { font-weight: 550; letter-spacing: -0.015em; }
+
+/* ---- the opening: the word behind, the work in front */
+.ex-open { position: relative; isolation: isolate; overflow: hidden; min-height: min(100svh, 980px); padding: calc(var(--head) + 24px) var(--edge) 56px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; column-gap: 24px; }
+.ex-word { grid-column: 1 / -1; grid-row: 1; position: relative; z-index: 0; font-family: var(--face); color: var(--word); text-align: center; white-space: nowrap; line-height: 0.86; font-size: min(21vw, 21rem); letter-spacing: -0.03em; }
+.ex--arkommunities .ex-word { font-weight: 500; font-style: italic; font-size: min(27vw, 25rem); letter-spacing: -0.04em; }
+.ex--markov-automotive .ex-word { font-weight: 700; text-transform: uppercase; font-size: min(28.5vw, 28rem); letter-spacing: -0.012em; }
+.ex--logistics .ex-word { font-weight: 700; text-transform: uppercase; font-size: min(15.4vw, 15rem); letter-spacing: -0.01em; }
+.ex-stage { grid-column: 1 / -1; grid-row: 2; position: relative; z-index: 1; margin-top: calc(-1 * min(7vw, 7rem)); min-height: clamp(300px, 40vw, 600px); }
+.ex-window { position: absolute; left: 14%; top: 0; width: 62%; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 60px 90px -40px rgba(0, 0, 0, 0.72); }
+.ex-window img, .ex-hand img { display: block; width: 100%; height: auto; }
+.ex-hand { position: absolute; right: 9%; top: 12%; width: 16%; padding: 7px; border-radius: 34px; background: #15161a; box-shadow: 0 44px 60px -24px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.ex-hand img { border-radius: 28px; }
+.ex-line { grid-column: 1 / 8; grid-row: 3; position: relative; z-index: 2; padding-top: 40px; border-top: 1px solid var(--rule); margin-top: 40px; }
+.ex-line > p { font-family: var(--face); font-size: clamp(1.5rem, 2.6vw, 2.5rem); line-height: 1.15; max-width: 22ch; margin-bottom: 24px; }
+.ex--markov-automotive .ex-line > p { text-transform: uppercase; font-weight: 600; }
+.ex .btn:not(.btn--primary) { color: var(--ink); border: 1px solid var(--rule); background: transparent; }
+.ex--arkommunities .btn:not(.btn--primary) { border-color: rgba(60, 42, 26, 0.5); }
+.ex--arkommunities .btn--primary { background: #8c4528; border-color: #8c4528; color: #fff6ec; }
+.ex--arkommunities .pf-live { color: var(--ink); }
+
+/* arkommunities: daylight crossing the wall */
+.ex-sun { position: absolute; inset: -30% -10% -10%; z-index: 3; pointer-events: none; mix-blend-mode: soft-light; background: repeating-linear-gradient(112deg, transparent 0 7%, rgba(255, 246, 222, 0.95) 8% 12%, transparent 13% 18%); -webkit-mask-image: radial-gradient(60% 60% at 50% 50%, #000, transparent 78%); mask-image: radial-gradient(60% 60% at 50% 50%, #000, transparent 78%); translate: -34% 0; }
+.ex--arkommunities .ex-window { border: 10px solid #f6efe1; border-radius: 220px 220px 8px 8px / 90px 90px 8px 8px; }
+.ex--arkommunities .ex-hand { background: #f6efe1; }
+
+/* markov: a drawn brake disc turning in front of the name */
+.ex-part { position: absolute; left: -1%; bottom: -6%; z-index: 3; width: 31%; }
+.ex-disc { display: block; width: 100%; height: auto; filter: drop-shadow(0 30px 34px rgba(0, 0, 0, 0.7)); }
+.ex-spin { transform-origin: 200px 200px; }
+.ex-part figcaption { text-align: center; font-size: 0.9rem; color: var(--soft); margin-top: 6px; }
+.ex--markov-automotive .ex-window { left: 24%; border-radius: 3px; }
+
+/* logistics: shipments travelling their routes */
+.ex-routes { position: absolute; inset: -12% 0 -6%; width: 100%; height: 118%; }
+.ex-route { fill: none; stroke: rgba(120, 175, 245, 0.4); stroke-width: 1.4; }
+.ex-run { fill: none; stroke: #bfe0ff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 28 972; stroke-dashoffset: calc(var(--i) * -330); }
+.ex-node { fill: var(--paper); stroke: #a9d0ff; stroke-width: 1.6; }
+.ex--logistics .ex-window { border-radius: 4px; border-color: rgba(150, 195, 255, 0.4); }
+.ex--logistics .ex-stage { margin-top: -2.4vw; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ex-open.is-seen .ex-word { animation: ex-word 1.5s cubic-bezier(0.16, 0.7, 0.2, 1) both; }
+  .ex-open.is-seen .ex-window { animation: ex-rise 1.4s cubic-bezier(0.16, 0.7, 0.2, 1) 0.18s both; }
+  .ex-open.is-seen .ex-hand { animation: ex-rise 1.4s cubic-bezier(0.16, 0.7, 0.2, 1) 0.36s both; }
+  .ex-open.is-live .ex-sun { animation: ex-sun 14s ease-in-out infinite alternate; }
+  .ex-open.is-live .ex-spin { animation: ex-turn 9s linear infinite; }
+  .ex-open.is-live .ex-run { animation: ex-run 7s linear infinite; }
+  .ex-reveal > * { opacity: 0; translate: 0 22px; transition: opacity 0.7s ease, translate 0.9s cubic-bezier(0.16, 0.7, 0.2, 1); }
+  .ex-reveal.is-seen > * { opacity: 1; translate: 0 0; }
+  .ex-reveal.is-seen > :nth-child(2) { transition-delay: 0.12s; }
+  .ex-reveal.is-seen > :nth-child(3) { transition-delay: 0.22s; }
+}
+@keyframes ex-word { from { opacity: 0; translate: 0 40px; } }
+@keyframes ex-rise { from { opacity: 0; translate: 0 70px; scale: 0.96; } }
+@keyframes ex-sun { to { translate: 34% 0; } }
+@keyframes ex-turn { to { rotate: 360deg; } }
+@keyframes ex-run { to { stroke-dashoffset: -1000; } }
+
+/* ---- the written parts, on the grid */
+.ex .pf-sec, .ex-wide, .ex .pf-visit, .ex .pf-more, .ex .pf-related { margin: 0 var(--edge); border-bottom: 1px solid var(--rule); }
+.ex .pf-sec { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px clamp(24px, 5vw, 80px); padding: clamp(72px, 9vw, 150px) 0; align-items: start; }
+.ex .pf-sec--wide { grid-template-columns: minmax(0, 1fr); }
+.ex-big { font-family: var(--face); font-size: clamp(1.55rem, 2.5vw, 2.35rem); line-height: 1.28; max-width: 34ch; margin-bottom: 36px; }
+.ex-huge { font-family: var(--face); font-size: clamp(1.9rem, 3.5vw, 3.5rem); line-height: 1.14; max-width: 24ch; }
+.ex-huge + p { margin-top: 28px; max-width: 52ch; color: var(--soft); font-size: 1.1rem; }
+.ex--markov-automotive .ex-big, .ex--markov-automotive .ex-huge { text-transform: none; font-weight: 500; }
+.ex .pf-facts dt, .ex .pf-note, .ex figcaption, .ex-note { color: var(--soft); }
+.ex .pf-facts div { grid-template-columns: 9rem 1fr; border-top: 1px solid var(--rule); padding-top: 14px; }
+.ex .pf-pairs p, .ex .pf-visit p, .ex .pf-related p, .ex .pf-list li > p:not(.pf-industry) { color: var(--soft); }
+.ex .pf-pairs h3 { color: var(--ink); margin-bottom: 6px; }
+.ex-built .pf-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 48px; }
+.ex-built .pf-pairs li { border-top: 2px solid var(--accent); padding-top: 16px; }
+.ex-built .pf-pairs li:nth-child(even) { translate: 0 44px; }
+.ex .pf-industry { color: var(--accent); }
+.ex--arkommunities .pf-industry { color: #8c4528; }
+.ex-wide { padding: clamp(72px, 9vw, 150px) 0; scroll-margin-top: var(--head); }
+.ex-wide > h2 { margin-bottom: clamp(32px, 4vw, 60px); max-width: 18ch; }
+.ex .pf-visit, .ex .pf-related, .ex .pf-more { padding-block: clamp(64px, 8vw, 120px); }
+.ex .pf-more { border: 0; }
+.ex .pf-cover { border-color: var(--rule); border-radius: 4px; }
+.ex .pf-toggle button { color: var(--ink); border-color: var(--rule); }
+.ex .pf-toggle button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ex .pf-preview figcaption { color: var(--soft); }
+
+/* ---- the walk: screens passing inside a held frame */
+.ex-walk { height: calc(var(--screens) * 62svh); }
+.ex-held { position: sticky; top: var(--head); height: calc(100svh - var(--head)); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; }
+.ex-scroll { position: relative; overflow: hidden; width: min(100%, calc((100svh - var(--head) - 90px) * 1.6)); aspect-ratio: 16 / 10; border-radius: 8px; background: #05060a; box-shadow: 0 50px 90px -45px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--rule); }
+.ex-scroll img { display: block; width: 100%; height: auto; will-change: transform; }
+.ex-note { font-size: 0.92rem; line-height: 1.5; text-align: center; max-width: 76ch; }
+.ex-walk.is-calm { height: auto; }
+.ex-walk.is-calm .ex-held { position: static; height: auto; }
+.ex-walk.is-calm .ex-scroll { overflow: auto; }
+
+/* ---- screens to use */
+.ex-screens { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+.ex-screens figure { margin: 0; }
+.ex-glass { overflow: auto; overscroll-behavior: contain; background: #05060a; box-shadow: 0 50px 80px -45px rgba(0, 0, 0, 0.65); }
+.ex-desk .ex-glass { aspect-ratio: 16 / 10; border-radius: 10px; border: 8px solid #17181c; }
+.ex-mobile .ex-glass { aspect-ratio: 390 / 780; max-width: 320px; margin-inline: auto; border-radius: 40px; border: 9px solid #17181c; }
+.ex-glass img { display: block; width: 100%; height: auto; }
+.ex-glass iframe, .ex-full iframe { display: block; width: 100%; height: 100%; border: 0; background: #081020; }
+.ex-screens figcaption { margin-top: 14px; font-size: 0.95rem; text-align: center; }
+.ex-screens figcaption button { min-height: 44px; margin-left: 8px; padding: 0 16px; background: none; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink); cursor: pointer; }
+.ex-full { width: min(96vw, 1400px); height: 92svh; max-width: none; max-height: none; margin: auto; padding: 56px 12px 12px; background: #0b0c10; color: #f4f2ee; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 12px; }
+.ex-full::backdrop { background: rgba(3, 4, 8, 0.86); }
+.ex-full > div { height: 100%; overflow: auto; overscroll-behavior: contain; }
+.ex-full img { display: block; width: 100%; height: auto; }
+.ex-full--phone { width: min(96vw, 430px); }
+.ex-shut { position: absolute; right: 12px; top: 8px; min-height: 42px; padding: 0 18px; background: none; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; color: inherit; cursor: pointer; }
+
+/* ---- marked points */
+.ex-marks { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.ex-marked { position: relative; border-radius: 8px; overflow: hidden; box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.6); }
+.ex-marked img { display: block; width: 100%; height: auto; }
+.ex-marked button { position: absolute; width: 44px; height: 44px; translate: -50% -50%; display: grid; place-items: center; background: none; border: 0; cursor: pointer; }
+.ex-marked button span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; background: color-mix(in srgb, var(--accent) 75%, #000); box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.4); transition: scale 0.25s; }
+.ex-marked button[aria-pressed='true'] span { scale: 1.35; background: var(--accent); }
+.ex-mark-text h3 { margin-bottom: 10px; }
+.ex-mark-text p { color: var(--soft); }
+.ex-mark-text ul { margin-top: 28px; border-top: 1px solid var(--rule); }
+.ex-mark-text li button { display: block; width: 100%; min-height: 48px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); color: var(--soft); cursor: pointer; }
+.ex-mark-text li button[aria-pressed='true'] { color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); padding-left: 14px; }
+
+/* ---- the illustrative call and workflow */
+.ex-call { max-width: 780px; }
+.ex-call ol { display: grid; gap: 14px; margin-bottom: 24px; }
+.ex-call li { max-width: 84%; padding: 14px 18px; border-left: 2px solid var(--accent); background: rgba(95, 168, 255, 0.09); }
+.ex-call li.is-caller { justify-self: end; border-left: 0; border-right: 2px solid #8793a8; background: rgba(255, 255, 255, 0.05); }
+.ex-call li.is-note { max-width: 100%; border: 1px dashed var(--accent); }
+.ex-call li span { display: block; font-size: 0.86rem; color: var(--soft); margin-bottom: 4px; }
+.ex-call .ex-note { text-align: left; margin-top: 16px; }
+.ex-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 72px; }
+.ex-flow li { position: relative; padding: 26px 20px 0 0; border-top: 1px solid var(--accent); }
+.ex-flow li::before { content: ''; position: absolute; left: 0; top: -6px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+.ex-flow p { color: var(--soft); margin-top: 6px; }
+
+/* ---- each room's heading takes its exhibition's face */
+.pf--arkommunities .pf-heading h1 { font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: clamp(2.4rem, 5vw, 4.4rem); }
+.pf--markov-automotive .pf-heading h1 { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; font-size: clamp(2.6rem, 5.6vw, 4.8rem); line-height: 0.95; }
+.pf--logistics .pf-heading h1 { font-family: 'Jost Variable', 'Jost', var(--body); font-weight: 600; }
+
+/* ================= the phone's own gallery ================= */
+.mh { position: relative; background: #08090c; }
+.mh-top { position: relative; min-height: 68svh; display: flex; align-items: flex-end; padding: calc(var(--head) + 24px) var(--edge) 28px; overflow: hidden; }
+.mh-top .still, .mh-card .still { position: absolute; inset: 0; }
+.mh-top .still img, .mh-card .still img { width: 100%; height: 100%; object-fit: cover; }
+.mh-top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(8, 9, 12, 0.5), transparent 28%, rgba(8, 9, 12, 0.94) 82%); }
+.mh-top > div { position: relative; z-index: 1; }
+.mh-top h1 { font-size: clamp(3rem, 15vw, 5rem); line-height: 0.95; margin-bottom: 14px; }
+.mh-top p { margin-bottom: 20px; max-width: 34ch; }
+.mh-list { display: grid; }
+.mh-card { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100svh - var(--head)); display: flex; flex-direction: column; justify-content: flex-end; scroll-margin-top: var(--head); border-top: 3px solid var(--accent); }
+.mh-card::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgba(6, 7, 10, 0.55), transparent 34%, rgba(6, 7, 10, 0.95) 76%); }
+.mh-card .still { z-index: 0; transition: scale 1.4s cubic-bezier(0.16, 0.7, 0.2, 1); }
+.mh-word { position: absolute; z-index: 2; top: 22px; left: 0; right: 0; text-align: center; white-space: nowrap; line-height: 0.9; color: #fff; font-size: 25vw; opacity: 0.94; }
+.mh-card--arkommunities .mh-word { font-family: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 33vw; color: #ffe9d2; }
+.mh-card--markov-automotive .mh-word { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 35vw; }
+.mh-card--logistics .mh-word { font-family: 'Jost Variable', 'Jost', var(--body); font-weight: 700; text-transform: uppercase; font-size: 19vw; color: #d6e8ff; }
+.mh-hand { position: absolute; z-index: 2; right: 8%; top: 15%; height: min(34svh, 330px); width: auto; aspect-ratio: 390 / 844; object-fit: cover; border-radius: 24px; border: 5px solid #15161a; box-shadow: 0 30px 44px -18px rgba(0, 0, 0, 0.85); }
+.mh-words { position: relative; z-index: 3; padding: 0 var(--edge) 46px; }
+.mh-words h2 { font-size: clamp(2rem, 9vw, 3rem); line-height: 1.02; margin: 4px 0 10px; }
+.mh-words p:not(.pf-industry) { margin-bottom: 18px; max-width: 34ch; }
+.mh-words .btn { min-height: 52px; min-width: 150px; justify-content: center; }
+.mh-count { position: fixed; z-index: 6; right: 8px; top: 50%; display: grid; gap: 8px; translate: 0 -50%; pointer-events: none; }
+.mh-count i { width: 3px; height: 22px; background: rgba(255, 255, 255, 0.28); }
+.mh-count i.is-on { background: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .mh-card .still { scale: 1.1; }
+  .mh-card.is-here .still { scale: 1; }
+  .mh-card .mh-word, .mh-card .mh-hand { opacity: 0; translate: 0 34px; transition: opacity 0.7s ease, translate 0.9s cubic-bezier(0.16, 0.7, 0.2, 1); }
+  .mh-card.is-here .mh-word { opacity: 0.94; translate: 0 0; }
+  .mh-card.is-here .mh-hand { opacity: 1; translate: 0 0; transition-delay: 0.16s; }
+  .mh.is-going .mh-card.is-chosen .still { scale: 1.5; transition-duration: 0.6s; }
+  .mh.is-going .mh-card.is-chosen::after { background: rgba(4, 5, 8, 1); transition: background 0.52s ease-in; }
+}
+/* turned sideways: the exhibitions stand beside one another */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mh-top { min-height: 100svh; }
+  .mh-list { grid-auto-flow: column; grid-auto-columns: min(78vw, 560px); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .mh-card { scroll-snap-align: center; }
+  .mh-card--arkommunities .mh-word, .mh-card--markov-automotive .mh-word { font-size: 13vw; top: 10px; }
+  .mh-card--logistics .mh-word { font-size: 8vw; top: 14px; }
+  .mh-hand { height: 52%; top: 36%; right: 4%; }
+  .mh-words { max-width: 72%; }
+  .mh-words h2 { font-size: 1.55rem; }
+  .mh-words p:not(.pf-industry) { display: none; }
+  .mh-count { display: none; }
+}
+
+@media (max-width: 900px) {
+  .ex .pf-sec, .ex-screens, .ex-marks { grid-template-columns: minmax(0, 1fr); }
+  .ex-built .pf-pairs { grid-template-columns: minmax(0, 1fr); }
+  .ex-built .pf-pairs li:nth-child(even) { translate: none; }
+  .ex-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+}
+@media (max-width: 760px) {
+  .ex-open { min-height: 0; padding-top: 40px; display: flex; flex-direction: column; }
+  .ex--arkommunities .ex-word { font-size: 34vw; }
+  .ex--markov-automotive .ex-word { font-size: 31vw; }
+  .ex--logistics .ex-word { font-size: 19.5vw; }
+  .ex-stage { margin-top: -5vw; min-height: 86vw; }
+  .ex--logistics .ex-stage { margin-top: -1vw; }
+  .ex-window, .ex--markov-automotive .ex-window { left: 0; width: 88%; }
+  .ex-hand { right: 0; top: 26%; width: 34%; padding: 5px; border-radius: 22px; }
+  .ex-hand img { border-radius: 18px; }
+  .ex-part { width: 46%; bottom: 0; left: -3%; }
+  .ex-part figcaption { font-size: 0.875rem; }
+  .ex-line { margin-top: 28px; padding-top: 28px; }
+  .ex .pf-facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ex-walk { height: auto; }
+  .ex-walk .ex-held { position: static; height: auto; }
+  .ex-walk .ex-scroll { width: min(100%, 340px); aspect-ratio: 390 / 700; overflow: auto; }
+  .ex-flow { grid-template-columns: minmax(0, 1fr); }
+  .ex-call li { max-width: 94%; }
+}

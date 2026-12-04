@@ -10,9 +10,10 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import type { LiveTier } from '@/atrium/lib/capability'
+import { CountdownBoard } from './CountdownBoard'
 import { createGameView } from './gameView'
 import generated from './room.generated.json'
-import { HERO, HERO_PHONE, REVEAL, REVEAL_PHONE, rest, type Key } from './roomPlan'
+import { BOARD, HERO, HERO_PHONE, REVEAL, REVEAL_PHONE, rest, type Key } from './roomPlan'
 
 export interface Control {
   /** Set true to jump to the end of the reveal. */
@@ -214,6 +215,9 @@ function Room({ tier, screens, onReady }: { tier: LiveTier; screens: THREE.Textu
     <>
       <primitive object={built.group} />
       {built.mirror && <primitive object={built.mirror} />}
+      {/* the countdown hangs under the sign, and shows in the floor like the rest of the wall */}
+      <group position={[...BOARD.position]}><CountdownBoard width={tier === 'mobile' ? BOARD.phoneWidth : BOARD.width} /></group>
+      {built.mirror && <group scale-y={-1}><group position={[...BOARD.position]}><CountdownBoard width={tier === 'mobile' ? BOARD.phoneWidth : BOARD.width} /></group></group>}
     </>
   )
 }

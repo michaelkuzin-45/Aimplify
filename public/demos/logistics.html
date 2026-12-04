@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample Freight: an AimPlify demonstration</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --night: #081020; --steel: #101b30; --line: rgba(150, 185, 235, 0.2); --text: #eef3fb; --soft: #a9b8d0; --blue: #5fa8ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--night); color: var(--text); font: 400 17px/1.6 'Segoe UI', system-ui, sans-serif; }
+  .flag { background: var(--blue); color: #04101f; text-align: center; font-weight: 700; font-size: 14px; padding: 7px 14px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 18px 6%; border-bottom: 1px solid var(--line); }
+  .mark { font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; font-size: 15px; }
+  nav { display: flex; gap: 20px; font-size: 15px; }
+  nav a { color: var(--soft); text-decoration: none; padding: 8px 0; }
+  .call { border: 1px solid var(--line); padding: 9px 16px; border-radius: 3px; font-size: 14px; }
+  section { padding: 72px 6%; border-bottom: 1px solid var(--line); }
+  .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; min-height: 620px; background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 64px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 64px 100%, var(--night); }
+  h1 { font-size: clamp(40px, 6.4vw, 86px); line-height: 0.98; letter-spacing: -0.035em; font-weight: 800; }
+  h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 26px; }
+  .lead { color: var(--soft); max-width: 40ch; margin: 22px 0 28px; font-size: 19px; }
+  .btn { display: inline-block; background: var(--blue); color: #04101f; font-weight: 700; padding: 14px 24px; border-radius: 3px; text-decoration: none; border: 0; font-size: 15px; }
+  .panel { background: var(--steel); border: 1px solid var(--line); border-radius: 6px; padding: 26px; }
+  .panel h3 { font-size: 15px; color: var(--soft); font-weight: 600; margin-bottom: 14px; }
+  .ref { font: 700 28px/1.2 Consolas, monospace; margin-bottom: 18px; }
+  ol { list-style: none; }
+  ol li { position: relative; padding: 0 0 20px 30px; }
+  ol li::before { content: ''; position: absolute; left: 4px; top: 7px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--blue); }
+  ol li.done::before { background: var(--blue); }
+  ol li::after { content: ''; position: absolute; left: 10px; top: 22px; bottom: 0; width: 1px; background: var(--line); }
+  ol li:last-child::after { display: none; }
+  ol small { display: block; color: var(--soft); font-size: 14px; }
+  .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--blue); }
+  .services div { padding: 24px 24px 24px 0; }
+  .services h3 { margin-bottom: 8px; }
+  .services p { color: var(--soft); font-size: 16px; }
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; }
+  label { display: grid; gap: 6px; font-size: 14px; color: var(--soft); }
+  input, select { width: 100%; background: var(--steel); border: 1px solid var(--line); color: var(--text); padding: 13px 12px; font: inherit; border-radius: 3px; }
+  .wide { grid-column: 1 / -1; }
+  .note { color: var(--soft); font-size: 14px; }
+  footer { padding: 34px 6%; color: var(--soft); font-size: 14px; }
+  @media (max-width: 760px) {
+    nav { display: none; }
+    .hero { grid-template-columns: minmax(0, 1fr); padding-top: 44px; gap: 30px; }
+    .services, form { grid-template-columns: minmax(0, 1fr); }
+    section { padding: 48px 22px; }
+    header { padding: 14px 22px; }
+  }
+</style>
+</head>
+<body>
+<p class="flag">AimPlify demonstration. Sample Freight is not a real company, and nothing typed here is sent.</p>
+<header><span class="mark">Sample Freight</span><nav><a href="#services">Services</a><a href="#request">Request a quote</a><a href="#status">Status</a></nav><span class="call">Phone number goes in this spot</span></header>
+<section class="hero">
+  <div>
+    <h1>Tell us what needs to move.</h1>
+    <p class="lead">Route, goods and timing, asked once and in order, so the first reply can be a useful one.</p>
+    <a class="btn" href="#request">Start a request</a>
+  </div>
+  <div class="panel" id="status">
+    <h3>Illustrative shipment status</h3>
+    <p class="ref">SF-0000 sample</p>
+    <ol>
+      <li class="done">Request received<small>Details collected from the form or a call</small></li>
+      <li class="done">Quote prepared<small>A dispatcher reviews and replies</small></li>
+      <li>Pickup arranged<small>Time agreed with the customer</small></li>
+      <li>Delivered<small>Confirmation sent</small></li>
+    </ol>
+  </div>
+</section>
+<section id="services">
+  <h2>Services, plainly</h2>
+  <div class="services">
+    <div><h3>Palletised freight</h3><p>Scheduled and one-off moves, described by count, size and weight.</p></div>
+    <div><h3>Careful handling</h3><p>Items that need padding, upright carriage or two people.</p></div>
+    <div><h3>Time-critical</h3><p>Urgent runs, flagged so a person sees them first.</p></div>
+  </div>
+</section>
+<section id="request">
+  <h2>Request a quote</h2>
+  <form onsubmit="return false">
+    <label>Collecting from<input type="text" placeholder="Town or postcode" autocomplete="off"></label>
+    <label>Delivering to<input type="text" placeholder="Town or postcode" autocomplete="off"></label>
+    <label>What is moving<select><option>Pallets</option><option>An item needing careful handling</option><option>Something urgent</option></select></label>
+    <label>Wanted by<input type="text" placeholder="Date" autocomplete="off"></label>
+    <label class="wide">Best way to reach you<input type="text" placeholder="Phone or email" autocomplete="off"></label>
+    <div class="wide"><button class="btn" type="button" disabled>Sending is switched off in this demonstration</button></div>
+    <p class="note wide">A real site would send this to the dispatcher’s inbox or system.</p>
+  </form>
+</section>
+<footer>Designed and built by AimPlify as a demonstration. Not a client project.</footer>
+</body>
+</html>

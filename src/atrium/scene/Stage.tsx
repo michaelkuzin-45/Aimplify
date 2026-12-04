@@ -9,6 +9,7 @@ import { COLOR } from '@/content/rooms'
 import { Dust } from './Light'
 import { additive, raw } from './fx'
 import type { Rooms } from './rooms'
+import { CountdownBoard } from '@/frontline/CountdownBoard'
 
 const beamVertex = /* glsl */ `
   varying vec3 vPos;
@@ -53,6 +54,10 @@ const uvVertex = /* glsl */ `
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `
 
+/** The height of the countdown board's middle, clear above the standing title. */
+const COUNTDOWN_Y = 16.45
+const COUNTDOWN_Y_UPRIGHT = 15.6
+
 export function GamesStage({ shared, count }: { shared: Shared; count: number }) {
   const t = plan.games.title
   const built = useMemo(() => {
@@ -79,15 +84,24 @@ export function GamesStage({ shared, count }: { shared: Shared; count: number })
   }, [])
   useLayoutEffect(() => () => { built.geometries.forEach((g) => g.dispose()); built.materials.forEach((m) => m.dispose()) }, [built])
   const group = useRef<THREE.Group>(null)
+  const clock = useRef<THREE.Group>(null)
   const down = useMemo(() => new THREE.Vector3(0, -1, 0), [])
   const aim = useMemo(() => new THREE.Vector3(), [])
-  useFrame(({ clock }) => {
+  useFrame(({ clock: elapsed, size }) => {
     const u = shared.shown
     const near = u > at('games') - 1.1 && u < at('games') + 0.8
     if (group.current) group.current.visible = near
     if (!near) return
     const on = ramp(u, at('games') - 0.5, at('games'))
-    const time = clock.elapsedTime
+    // the countdown comes in over the title; on a phone held upright it sits closer, over the smaller word
+    if (clock.current) {
+      const upright = shared.phone && size.width < size.height * 0.9
+      const shown = ramp(u, at('games') - 0.4, at('games') - 0.05)
+      clock.current.visible = shown > 0
+      clock.current.position.set(0, upright ? COUNTDOWN_Y_UPRIGHT : COUNTDOWN_Y, t.z)
+      clock.current.scale.setScalar((upright ? 0.78 : 1) * (0.9 + 0.1 * shown))
+    }
+    const time = elapsed.elapsedTime
     for (const b of built.beams) {
       // the beams cross the title as it rises, then breathe over it
       const swing = Math.sin(time * 0.42 + b.i * 1.7) * 1.8 * on + (1 - on) * b.x * 1.1
@@ -101,6 +115,7 @@ export function GamesStage({ shared, count }: { shared: Shared; count: number })
   return (
     <group ref={group}>
       <primitive object={built.root} />
+      <group ref={clock}><CountdownBoard width={8.4} /></group>
       <mesh position={[0, t.y + 0.9, t.z + 0.55]} material={built.sweep} renderOrder={9}>
         <planeGeometry args={[20.5, 2.7]} />
       </mesh>

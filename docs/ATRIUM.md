@@ -35,7 +35,7 @@ Words, navigation, prices and the form are ordinary HTML and do not wait for any
 
 ## Pages
 
-`/`, `/websites.html`, `/ai-receptionist.html`, `/automation.html`, `/pricing.html`, `/packages/care`,
+`/`, `/projects` and `/projects/<client>` (see [PORTFOLIO.md](PORTFOLIO.md)), `/websites.html`, `/ai-receptionist.html`, `/automation.html`, `/pricing.html`, `/packages/care`,
 `/packages/care-plus`, `/packages/concierge`, `/games.html` (FRONTLINE), `/websites/automotive`,
 `/websites/home-services`, `/websites/real-estate`, `/start.html`, `/privacy.html`, `/404.html`. The previous site's addresses
 are redirected in `netlify.toml`.
@@ -52,6 +52,7 @@ are redirected in `netlify.toml`.
 | The conversation window | `src/voice/Console.tsx`, `src/voice/voice.css` |
 | Martian Nova | `src/nova/` |
 | Demonstration websites | `src/websites/<automotive|home-services|real-estate>/`, shared parts in `src/websites/shared/`, list in `src/content/showcase.ts` |
+| The countdown boards inside the 3D rooms (home games chamber and showroom) | `src/frontline/CountdownBoard.tsx` |
 | FRONTLINE words, countdown, timeline | `src/pages/GamesPage.tsx`, `src/frontline/Hero.tsx`, `src/content/frontline.ts` |
 | FRONTLINE 3D showroom (drawing, camera) and the concept scene on its screens | `src/frontline/Showroom.tsx`, `src/frontline/roomPlan.ts`, `src/frontline/gameView.ts` |
 | FRONTLINE showroom's room, furniture and computers | `scripts/blender/frontline/room.py` (then bake and pack, below) |

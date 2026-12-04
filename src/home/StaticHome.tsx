@@ -9,6 +9,7 @@ import { RequestForm } from '@/components/RequestForm'
 import { Still } from '@/components/Still'
 import { DEMOS } from '@/content/showcase'
 import { canDrawPhone3D, decideTier } from '@/atrium/lib/capability'
+import { Countdown } from '@/frontline/Hero'
 import { speakWith } from '@/voice/store'
 
 export default function StaticHome({ onShow3D }: { onShow3D: () => void }) {
@@ -54,6 +55,7 @@ export default function StaticHome({ onShow3D }: { onShow3D: () => void }) {
             <div className="visit-words">
               {i === 0 ? <h1 id={`h-${r.id}`}>{r.title}</h1> : <h2 id={`h-${r.id}`}>{r.title}</h2>}
               <p className="panel-text">{r.text}</p>
+              {r.id === 'games' && <Countdown />}
               {r.id === 'websites' && (
                 <div className="strip" role="list" aria-label="Demonstration websites">
                   {DEMOS.map((d) => <figure key={d.id} role="listitem"><a href={d.href}><img src={`/images/websites/${d.id}.webp`} alt={`${d.name}`} loading="lazy" width={760} height={475} /></a><figcaption>{d.short}: {d.kind}</figcaption></figure>)}

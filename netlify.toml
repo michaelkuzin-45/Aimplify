@@ -48,6 +48,21 @@
   to = "/pricing.html"
   status = 301
 
+# the folder of case studies must not hide the page that lists them
+[[redirects]]
+  from = "/projects"
+  to = "/projects.html"
+  status = 200
+
+[[redirects]]
+  from = "/our-work"
+  to = "/projects"
+  status = 301
+[[redirects]]
+  from = "/past-projects"
+  to = "/projects"
+  status = 301
+
 # the first demonstration sites and the removed technology demo
 [[redirects]]
   from = "/showcase"
@@ -97,6 +112,26 @@
 
 # Netlify only compresses types it knows to be compressible. The 3D files are binary, but sent under this type
 # they travel at under half the size; the page reads them as bytes, whatever they are called.
+[[headers]]
+  for = "/models/portfolio/rooftop.glb"
+  [headers.values]
+    Content-Type = "application/json"
+
+[[headers]]
+  for = "/models/portfolio/arkommunities.glb"
+  [headers.values]
+    Content-Type = "application/json"
+
+[[headers]]
+  for = "/models/portfolio/markov-automotive.glb"
+  [headers.values]
+    Content-Type = "application/json"
+
+[[headers]]
+  for = "/models/portfolio/logistics.glb"
+  [headers.values]
+    Content-Type = "application/json"
+
 [[headers]]
   for = "/models/atrium/building.glb"
   [headers.values]
