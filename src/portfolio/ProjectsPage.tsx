@@ -18,6 +18,7 @@ import '@fontsource/barlow/400.css'
 import '@fontsource/barlow/500.css'
 import '@fontsource/barlow-condensed/600.css'
 import '@fontsource/barlow-condensed/700.css'
+import '@fontsource-variable/unbounded'
 import '@/styles/exhibits.css'
 import { DOORS_STOP, STOPS, VIEWS, type View } from './route'
 
@@ -273,7 +274,7 @@ export function ProjectsPage() {
                 <>
               <div className={`pf-title${arriving || stop > 0 ? ' is-small' : ''}`}>
                 <h1>Past projects</h1>
-                <p>Two client websites and one demonstration of ours, each in its own room off our rooftop. The hotel is a concept; the skyline is a photograph used as a backdrop.</p>
+                <p>Two client websites and two concepts of ours, each in its own room off our rooftop. The hotel is a concept; the skyline is a photograph used as a backdrop.</p>
               </div>
               <nav className="pf-menu" aria-label="Projects">
                 {PROJECTS.map((p, i) => (
@@ -354,7 +355,7 @@ export function ProjectsPage() {
             <Still id="projects/terrace" eager />
             <div>
               <h1 id="pf-h">Past projects</h1>
-              <p>Two client case studies and one demonstration of ours. The hotel is a concept; the skyline is a photograph used as a backdrop.</p>
+              <p>Two client case studies and two concepts of ours. The hotel is a concept; the skyline is a photograph used as a backdrop.</p>
               <div className="pf-actions"><Btn primary href="#work">See the projects</Btn><Btn href="/">Return to hotel</Btn></div>
             </div>
           </section>

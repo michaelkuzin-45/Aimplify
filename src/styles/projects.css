@@ -16,7 +16,7 @@
 .pf-title.is-small h1 { font-size: 1.35rem; }
 .pf-title.is-small p { opacity: 0; }
 
-.pf-menu { position: absolute; right: var(--edge); top: calc(var(--head) + 18px); z-index: 5; display: grid; gap: 6px; justify-items: stretch; }
+.pf-menu { position: absolute; right: var(--edge); top: calc(var(--head) + 18px); z-index: 5; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: min(66%, 860px); }
 .pf-menu button { min-height: 44px; padding: 0 16px; text-align: left; font: inherit; font-size: 0.9rem; font-weight: 600; color: #efe9de; background: rgba(12, 11, 14, 0.7); border: 1px solid rgba(255, 255, 255, 0.18); border-left: 3px solid var(--accent); border-radius: 8px; cursor: pointer; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .pf-menu button:hover, .pf-menu button[aria-pressed='true'] { background: rgba(32, 29, 36, 0.9); border-color: var(--accent); }
 
@@ -125,7 +125,7 @@
   .pf-title { top: calc(var(--head) + 10px); right: var(--edge); }
   .pf-title h1 { font-size: 2rem; }
   .pf-title p { font-size: 0.82rem; }
-  .pf-menu { left: var(--edge); top: auto; bottom: 124px; display: flex; gap: 5px; }
+  .pf-menu { left: var(--edge); max-width: none; flex-wrap: nowrap; top: auto; bottom: 124px; display: flex; gap: 5px; }
   .pf-menu button { flex: 1; min-width: 0; padding: 4px 8px; font-size: 0.76rem; line-height: 1.2; text-align: center; border-left-width: 1px; border-top: 3px solid var(--accent); }
   .pf-card { right: var(--edge); bottom: 180px; padding: 18px; }
   .pf-card > p:not(.pf-industry) { font-size: 0.85rem; }
@@ -143,7 +143,7 @@
 @media (max-height: 520px) and (orientation: landscape) {
   .pf-view { min-height: 100svh; }
   .pf-title p, .pf-intro { display: none; }
-  .pf-menu { top: auto; bottom: 74px; display: flex; }
+  .pf-menu { top: auto; bottom: 74px; display: flex; max-width: none; }
   .pf-card { bottom: 70px; top: var(--head); overflow: auto; }
 }
 @media (prefers-reduced-motion: reduce) {

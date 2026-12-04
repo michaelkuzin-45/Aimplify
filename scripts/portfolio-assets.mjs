@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import sharp from 'sharp'
 
-const SCENES = ['rooftop', 'arkommunities', 'markov-automotive', 'logistics']
+const SCENES = ['rooftop', 'exotics', 'arkommunities', 'markov-automotive', 'logistics']
 const to = 'public/models/portfolio'
 mkdirSync(to, { recursive: true })
 await MeshoptEncoder.ready
@@ -57,6 +57,16 @@ for (const scene of SCENES) {
   }
   const size = (f) => (statSync(`${to}/${f}`).size / 1024).toFixed(0)
   console.log(scene, `model ${size(`${scene}.glb`)} KB;`, Object.keys(light[scene]).map((k) => `${k} ${size(`${scene}-${k}.webp`)}/${size(`${scene}-${k}_s.webp`)} KB`).join(' '))
+}
+// the showroom's car (scripts/blender/portfolio/car.py re-saves it first)
+{
+  const doc = await io.read('assets-src/portfolio/car-raw.glb')
+  doc.setLogger({ debug() {}, info() {}, warn() {}, error: console.error })
+  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) if (!p.getMaterial()?.getBaseColorTexture()) for (const s of p.listSemantics()) if (s.startsWith('TEXCOORD')) p.setAttribute(s, null)
+  await doc.transform(dedup(), weld(), simplify({ simplifier: MeshoptSimplifier, ratio: 0.7, error: 0.0003 }), prune(), textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 80 }), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 8 }))
+  await io.write(`${to}/car.glb`, doc)
+  files.push('car.glb')
+  console.log('car', (statSync(`${to}/car.glb`).size / 1024).toFixed(0), 'KB')
 }
 const hash = createHash('sha256')
 for (const f of [...files, 'sky.jpg']) hash.update(readFileSync(`${to}/${f}`))

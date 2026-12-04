@@ -8,7 +8,7 @@ import { base, check, done, launch, quiet, shot } from './kit.mjs'
 const PAGES = [
   ['/', 'AimPlify'], ['/websites.html', 'demos'], ['/ai-receptionist.html', 'Martian'], ['/automation.html', 'automation'],
   ['/pricing.html', 'Pricing'], ['/packages/care', 'Care'], ['/packages/care-plus', 'Care Plus'], ['/packages/concierge', 'Concierge'],
-  ['/projects', 'Past projects'], ['/projects/arkommunities', 'Arkommunities'], ['/projects/markov-automotive', 'Markov Automotive'], ['/projects/logistics', 'Logistics'],
+  ['/projects', 'Past projects'], ['/projects/arkommunities', 'Arkommunities'], ['/projects/markov-automotive', 'Markov Automotive'], ['/projects/logistics', 'Logistics'], ['/projects/exotics', 'Exotic'],
   ['/games.html', 'FRONTLINE'], ['/websites/automotive', 'Luxury Automotive'], ['/websites/home-services', 'Home Services'],
   ['/websites/real-estate', 'Real Estate'], ['/start.html', 'Start'], ['/privacy.html', 'Privacy'],
 ]
@@ -56,7 +56,7 @@ for (const shape of Object.keys(SIZES)) {
     check(`${name}: has one main heading`, found.h1 === 1, `${found.h1}`)
     const portfolio = path.startsWith('/projects')
     // the case studies lead to the three clients' own websites, and nowhere else
-    const away = found.hrefs.filter((a) => !a.raw.startsWith('mailto:') && (new URL(a.href).hostname !== host || a.target === '_blank') && !(portfolio && (CLIENTS.includes(a.href) || new URL(a.href).pathname === '/demos/logistics.html') && a.target === '_blank'))
+    const away = found.hrefs.filter((a) => !a.raw.startsWith('mailto:') && (new URL(a.href).hostname !== host || a.target === '_blank') && !(portfolio && (CLIENTS.includes(a.href) || /^\/demos\/(logistics|exotics)\.html$/.test(new URL(a.href).pathname)) && a.target === '_blank'))
     check(`${name}: no link leaves the site or opens a new tab`, away.length === 0, JSON.stringify(away.slice(0, 3)))
     check(`${name}: no broken pictures`, found.broken.length === 0, found.broken.join(' '))
     check(`${name}: no errors`, t.seen.errors.length === 0, t.seen.errors.slice(0, 3).join(' | '))
@@ -357,7 +357,7 @@ for (const shape of Object.keys(SIZES)) {
   await t.context.close()
 }
 // ---------------------------------------------------------------- past projects: the rooftop, the doors, the rooms
-const CASES = [['arkommunities', 'Arkommunities', 'https://arkommunities.com/'], ['markov-automotive', 'Markov Automotive', 'https://markovautomotive.com/'], ['logistics', 'Logistics Command Concept', '/demos/logistics.html']]
+const CASES = [['exotics', 'Exotic Rental Concept', '/demos/exotics.html'], ['markov-automotive', 'Markov Automotive', 'https://markovautomotive.com/'], ['logistics', 'Logistics & AI Receptionist', '/demos/logistics.html'], ['arkommunities', 'Arkommunities', 'https://arkommunities.com/']]
 for (const shape of Object.keys(SIZES)) {
   // phones open on their own gallery; the 3D walk is asked for
   const t = await open(shape === 'phone' ? '/projects?tier=mobile' : '/projects', shape)
@@ -389,7 +389,7 @@ for (const shape of Object.keys(SIZES)) {
     await shot(page, `projects-entering-${id}-${shape}`)
     await page.getByRole('button', { name: 'Skip animation' }).click({ timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(900)
-    await page.getByRole('button', { name: id === 'logistics' ? 'View the demonstration' : 'View live website' }).click()
+    await page.getByRole('button', { name: id === 'logistics' || id === 'exotics' ? 'View the demonstration' : 'View live website' }).click()
     const link = page.locator('.pf-portal a')
     // the counter starts after the first page, so no new tab means none: nothing has opened by itself
     say(`${client}: its destination is offered as a clearly named link in a new tab, and nothing leaves by itself`, (await link.getAttribute('href')) === live && (await link.getAttribute('target')) === '_blank' && /noopener/.test(await link.getAttribute('rel')) && (await link.textContent()).includes(live.startsWith('/') ? 'demonstration' : new URL(live).hostname) && new URL(page.url()).hostname === host && t.seen.tabs === 0, `${t.seen.tabs} new tabs`)
@@ -397,7 +397,7 @@ for (const shape of Object.keys(SIZES)) {
     await shot(page, `projects-portal-${id}-${shape}`)
     await page.getByRole('button', { name: 'Stay in the room' }).click()
     const heads = await page.$$eval('.pf-case h2', (e) => e.map((x) => x.textContent))
-    say(`${client}: the case study has every section`, ['Project overview', 'The challenge', id === 'logistics' ? 'What the demonstration shows' : 'What AimPlify built', 'The work, screen by screen', 'Behind the build', 'Interactive preview', 'Results and outcomes'].every((h) => heads.includes(h)), heads.join(', '))
+    say(`${client}: the case study has every section`, ['Project overview', 'The challenge', id === 'logistics' || id === 'exotics' ? 'What the demonstration shows' : 'What AimPlify built', 'The work, screen by screen', 'Behind the build', 'Interactive preview', 'Results and outcomes'].every((h) => heads.includes(h)), heads.join(', '))
     await page.locator('.pf-preview').scrollIntoViewIfNeeded()
     await page.locator('.pf-toggle button', { hasText: 'Mobile' }).click()
     say(`${client}: the preview switches to the phone view`, await wait(() => { const i = document.querySelector('.pf-preview--phone .pf-frame img'); return i?.complete && i.naturalWidth === 390 }))
@@ -420,6 +420,18 @@ for (const shape of Object.keys(SIZES)) {
       await page.getByRole('button', { name: 'Show the whole call' }).click()
       say(`${client}: the illustrative call plays through and is labelled`, (await page.locator('.ex-call li').count()) === 8 && /Illustrative only/.test(await page.textContent('.ex-call')))
     }
+    if (id === 'exotics') {
+      await page.locator('.ex-view').evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * 0.5, behavior: 'instant' }))
+      await page.waitForTimeout(2600)
+      await shot(page, `projects-viewing-${shape}`)
+      say(`${client}: the viewing follows the scroll`, (await page.locator('.ex-view-words li.is-on h3').textContent()) === 'The tail')
+      await page.locator('.ex-fleet li button').nth(2).click()
+      say(`${client}: the fleet changes, with its photograph credited`, /McLaren|mclaren/i.test(await page.locator('.ex-fleet figure img').getAttribute('src')) && /CC BY-SA/.test(await page.textContent('.ex-fleet figcaption')))
+      await page.locator('.ex-ways button').nth(1).click()
+      await page.getByRole('button', { name: 'Continue' }).click()
+      await page.getByRole('button', { name: 'Send the request' }).click()
+      say(`${client}: booking can be tried, and says nothing was sent`, /Nothing was sent/.test(await page.textContent('.ex-done')))
+    }
     say(`${client}: the exhibition ends with a way to start a project`, (await page.locator('.pf-visit a[href="/start.html"]').count()) === 1)
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
     await page.locator('.pf-ways a', { hasText: 'Return to rooftop' }).click()
@@ -427,14 +439,14 @@ for (const shape of Object.keys(SIZES)) {
     await page.waitForTimeout(900)
   }
   await page.goBack()
-  say('the browser’s Back button returns to the last room', (await wait(() => location.pathname === '/projects/logistics')) && (await ready()))
+  say('the browser’s Back button returns to the last room', (await wait(() => location.pathname === '/projects/arkommunities')) && (await ready()))
   say('no errors, nothing asked of other sites, nothing sent', t.seen.errors.length === 0 && t.seen.outside.length === 0 && t.seen.posts.length === 0, [...t.seen.errors, ...t.seen.outside, ...t.seen.posts].slice(0, 3).join(' | '))
   await t.context.close()
 }
 {
   const t = await open('/projects', 'computer', { reducedMotion: 'reduce' })
   await t.page.waitForSelector('.pf-list li')
-  check('projects, as pictures: no 3D, three case studies and their live sites', (await t.page.locator('.pf-canvas').count()) === 0 && (await t.page.locator('.pf-list li').count()) === 3 && (await t.page.locator('.pf-list a.pf-live').count()) === 3)
+  check('projects, as pictures: no 3D, four exhibitions in order and their destinations', (await t.page.locator('.pf-canvas').count()) === 0 && (await t.page.locator('.pf-list li h3').allTextContents()).join('|') === CASES.map((c) => c[1]).join('|') && (await t.page.locator('.pf-list a.pf-live').count()) === 4)
   await shot(t.page, 'projects-still-computer')
   await t.page.locator('.pf-list li a.btn').nth(1).click()
   await t.page.waitForSelector('.pf-case')
@@ -455,7 +467,7 @@ for (const [shape, size] of [['upright', { width: 375, height: 740 }], ['sideway
   await t.page.waitForSelector('.mh-card')
   await t.page.waitForTimeout(900)
   await shot(t.page, `projects-hall-${shape}`)
-  check(`phone gallery ${shape}: three exhibitions, no 3D loaded, the 3D walk offered, fits`, (await t.page.locator('.mh-card').count()) === 3 && (await t.page.locator('.pf-canvas').count()) === 0 && (await t.page.getByRole('button', { name: 'Walk the rooftop in 3D' }).count()) === 1 && (await t.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1)
+  check(`phone gallery ${shape}: four exhibitions with Arkommunities last, no 3D loaded, the 3D walk offered, fits`, (await t.page.locator('.mh-card h2').allTextContents()).join('|') === CASES.map((c) => c[1]).join('|') && (await t.page.locator('.pf-canvas').count()) === 0 && (await t.page.getByRole('button', { name: 'Walk the rooftop in 3D' }).count()) === 1 && (await t.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1)
   for (const [i, [id]] of CASES.entries()) {
     await t.page.locator('.mh-card').nth(i).evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }))
     await t.page.waitForTimeout(1500)

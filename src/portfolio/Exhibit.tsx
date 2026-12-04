@@ -79,10 +79,14 @@ export function Opening({ project: p, visit }: { project: Project; visit: ReactN
         {p.id === 'arkommunities' && <div className="ex-sun" aria-hidden="true" />}
         {p.id === 'markov-automotive' && <figure className="ex-part"><Disc /><figcaption>Illustrative part, drawn for this exhibition</figcaption></figure>}
         {p.id === 'logistics' && <Routes />}
-        <div className="ex-window"><img src={p.desk[0]![1]} alt={p.desk[0]![0]} width="1200" height="750" loading="lazy" decoding="async" /></div>
-        <div className="ex-hand"><img src={p.phone[0]![1]} alt={p.phone[0]![0]} width="390" height="844" loading="lazy" decoding="async" /></div>
+        {p.id === 'exotics' && <div className="ex-hero-car"><img src="/images/projects/exotics/car-hero.webp" alt="An illustrative sports car in the concept showroom’s light" width="1600" height="820" fetchPriority="high" /><span className="ex-sweep" aria-hidden="true" /></div>}
+        {p.id !== 'exotics' && <>
+          <div className="ex-window"><img src={p.desk[0]![1]} alt={p.desk[0]![0]} width="1200" height="750" loading="lazy" decoding="async" /></div>
+          <div className="ex-hand"><img src={p.phone[0]![1]} alt={p.phone[0]![0]} width="390" height="844" loading="lazy" decoding="async" /></div>
+        </>}
       </div>
       <div className="ex-line">
+        {p.id === 'exotics' && <span className="ex-badge">Proposed website concept. Not a completed or commissioned project.</span>}
         <p>{p.opening}</p>
         <div className="pf-actions">
           <Btn primary href="#walk">Walk through the work</Btn>

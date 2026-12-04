@@ -286,10 +286,66 @@ def logistics():
         light((s * 2.2, H - 0.4, -4.6), (s * 4.6, 1.2, -4.6), 1.2, 24, "#c8dcff")
 
 
-ROOMS = {"arkommunities": arkommunities, "markov-automotive": markov, "logistics": logistics}
+def exotics():
+    """A private showroom: black marble, fluted champagne, a backlit stone wall, a ring of light over a round plinth."""
+    black = M("ex_black", "#0b0a0a", rough=0.5)
+    floor = M("ex_floor", "#0d0c0c", rough=0.07)
+    charcoal = M("ex_charcoal", "#191716", rough=0.65)
+    onyx = M("ex_onyx", "#2a2119", rough=0.2)
+    champ = T["champagne"]
+    shell(floor, charcoal, charcoal, black, 3.0)
+    for s in (-1, 1):
+        x = s * X1
+        # fluted champagne piers between tall backlit stone panels
+        for z in (-6.55, -5.35, -1.85, 1.65, 2.85, 4.05):
+            for k in range(5):
+                cyl(A, champ, (x - s * 0.05, 0.12, z - 0.16 + k * 0.08), 0.032, H - 0.5, sides=10, kind="metal")
+        for z in (2.25, 3.45, 4.55):
+            blk(A, onyx, sorted((x - s * 0.01, x - s * 0.03)), (0.35, H - 0.55), (z - 0.36, z + 0.36), kind="shell")
+            glow(A, "#ffb566", 2.2, sorted((x - s * 0.028, x - s * 0.032)), (0.4, H - 0.6), (z - 0.012, z + 0.012))
+        blk(A, champ, sorted((x - s * 0.01, x - s * 0.1)), (0.0, 0.1), (Z0, Z1), kind="metal")
+        glow(A, "#ffc47a", 6, sorted((x - s * 0.08, x - s * 0.1)), (0.115, 0.13), (Z0 + 0.05, Z1 - 0.05))
+        light((x - s * 0.2, 0.14, -1.0), (0.0, 0.14, -1.0), 11.0, 12, "#ffb866", h=0.04)
+        blk(A, black, sorted((x - s * 0.01, x - s * 0.22)), (H - 0.42, H), (Z0, Z1), kind="shell", bevel=0.01)
+        glow(A, "#ffcf92", 5, sorted((x - s * 0.2, x - s * 0.23)), (H - 0.43, H - 0.415), (Z0 + 0.05, Z1 - 0.05))
+    frames(champ, black, "#ffc982")
+    # the far wall: slender champagne blades beside the display
+    for s in (-1, 1):
+        for k in range(9):
+            x = s * (3.5 + k * 0.17)
+            blk(A, champ, (x - 0.012, x + 0.012), (0.0, H - 0.42), (Z0 + 0.02, Z0 + 0.12 + 0.02 * (k % 3)), kind="metal", bevel=0.003, segments=1)
+        glow(A, "#ffb566", 3.5, (s * 3.38 - 0.012, s * 3.38 + 0.012), (0.1, H - 0.5), (Z0 + 0.015, Z0 + 0.035))
+    # the plinth the car stands on, edged in champagne and light
+    centre = (0.15, 0.0, -2.9)
+    B.lathe(A, M("ex_plinth", "#121010", rough=0.12), centre, [(2.75, 0.0), (2.75, 0.07), (0.0, 0.07)], 96, "floor", False)
+    B.ring(A, champ, centre, 2.74, 2.8, 0.0, 0.078, 96, "metal")
+    for r, strength in ((2.9, 5.0), (1.9, 1.6)):
+        B.ring(A, B.glow_mat("#ffc47a", strength), centre, r, r + 0.018, 0.002, 0.008 if r > 2 else 0.074, 96, "glow")
+    # a great ring of light above it, with a second, finer one within
+    B.ring(A, black, (0.15, H - 0.2, -2.9), 2.35, 2.75, 0.0, 0.14, 96, "metal")
+    B.ring(A, B.glow_mat("#fff2de", 9), (0.15, H - 0.215, -2.9), 2.45, 2.65, 0.0, 0.012, 96, "glow")
+    B.ring(A, B.glow_mat("#ffd9a6", 6), (0.15, H - 0.215, -2.9), 1.2, 1.24, 0.0, 0.012, 96, "glow")
+    for k in range(8):
+        a = k / 8 * math.pi * 2
+        spot((0.15 + math.cos(a) * 2.55, H - 0.26, -2.9 + math.sin(a) * 2.55), (0.15 + math.cos(a) * 0.5, 0.3, -2.9 + math.sin(a) * 0.5), 34, "#fff0dc", 52)
+    # a place to talk: two chairs and a stone table by the entrance
+    C.armchair(A, -3.45, 1.7, 120, "leather_black", 0.0)
+    C.armchair(A, -3.35, 3.35, 60, "leather_black", 0.0)
+    C.table(A, -3.8, 2.55, 0.0, 0.5, False)
+    C.prop("brass_vase_01", (-3.8, 0.25, 2.55), A, scale=0.5, keep=0.3)
+    # a concierge desk opposite
+    blk(A, M("ex_desk", "#17130f", rough=0.18), (3.45, 4.15), (0.0, 1.05), (1.3, 3.5), kind="furnish", bevel=0.03)
+    blk(A, champ, (3.42, 4.18), (1.05, 1.09), (1.27, 3.53), kind="metal", bevel=0.008)
+    glow(A, "#ffbe74", 5, (3.435, 3.45), (0.1, 0.12), (1.35, 3.45))
+    light((0.0, 3.2, Z1 - 0.3), (0.0, 0.8, Z0), 2.2, 22, "#ffdcb4")
+
+
+ROOMS = {"exotics": exotics, "arkommunities": arkommunities, "markov-automotive": markov, "logistics": logistics}
 
 
 def make(name):
+    global R
+    R = {**C.PLAN["room"], **C.PLAN.get("roomFor", {}).get(name, {})}
     C.start()
     ROOMS[name]()
     C.dark("#05070d", 1.0)

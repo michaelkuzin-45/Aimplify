@@ -1,10 +1,10 @@
 /**
- * The three exhibitions: two client case studies and one demonstration of our own. Every statement about a client was
+ * The four exhibitions, in the order of their doors: two client case studies and two demonstrations of our own. Every statement about a client was
  * checked against the live website, the project's own source or the agreed scope. No results are claimed that no data
  * supports. The demonstration is labelled as one wherever it appears. Used by the pages, and written into each page's
  * HTML by scripts/make-pages.mjs, so this file imports nothing.
  */
-export type ProjectId = 'arkommunities' | 'markov-automotive' | 'logistics'
+export type ProjectId = 'exotics' | 'markov-automotive' | 'logistics' | 'arkommunities'
 
 export interface Project {
   id: ProjectId
@@ -44,43 +44,43 @@ const shots = (id: ProjectId, kind: 'desk' | 'phone', alts: string[]): [string, 
 
 export const PROJECTS: Project[] = [
   {
-    id: 'arkommunities',
-    kind: 'client',
-    name: 'Arkommunities',
-    word: 'Gather',
-    industry: 'Community network',
-    intro: 'A five-page website that explains a regional network of independent communities of entrepreneurs, craftsmen, artists and builders.',
-    live: 'https://arkommunities.com/',
-    host: 'arkommunities.com',
-    accent: '#dca46a',
-    opening: 'An idea people already lived, given a public home.',
-    objective: 'Give an idea that already exists between people a clear public home: who Arkommunities are, how they live it out, and how to get in touch.',
-    overview: 'Arkommunities describes itself as a regional network of independent communities of entrepreneurs, craftsmen, artists, builders and creators, united by Kingdom values expressed through everyday life in the marketplace. AimPlify designed and built its informational website.',
+    id: 'exotics',
+    kind: 'concept',
+    name: 'Exotic Rental Concept',
+    word: 'Exotics',
+    industry: 'Proposed website concept',
+    intro: 'A proposed website concept for an exotic car rental business: a showroom you scroll through, a fleet to look over and two short ways to book. Not a completed or commissioned project.',
+    live: '/demos/exotics.html',
+    host: 'the concept site',
+    accent: '#e2ac66',
+    opening: 'The car first. Then one easy way to ask for it.',
+    objective: 'Propose how an exotic car rental business could show its fleet like a showroom and turn interest into a request in very few steps.',
+    overview: 'This is a concept proposed by AimPlify. It is not a finished or commissioned client project and not any company’s website. The company shown, Sample Exotics, does not exist, and the cars and photographs are illustrations.',
     challenge: [
-      'Arkommunities is not a new platform or institution. It is a name for something people have long done: sharing knowledge, passing on practical skills, mentoring and creating opportunities for one another. The website had to make that easy to understand and to recognise.',
-      'That means a good deal of carefully worded text, read comfortably on phones and computers, with an obvious way to make contact.',
+      'Someone looking at exotic cars decides with their eyes first, and often wants one soon. A long form between the picture and a person loses them.',
+      'A rental still depends on details that must be right: which car, which dates, who is driving and what the business requires. The short way and the careful way both need a place.',
     ],
     built: [
-      ['Five pages', 'Home, About, Resources, FAQ and Projects, with the client’s own text and images, including the lighthouse artwork used as the main picture.'],
-      ['A custom WordPress theme', 'The approved design turned into a theme of our own, with the header, menu and footer managed from WordPress and the pages editable there.'],
-      ['Moving parts that serve the words', 'A scrolling line of the guiding principle, questions that open on a click, a star-network animation and gentle reveals as the page is read.'],
-      ['Contact and blog pages', 'A contact button that opens an email to the community, and matching designs for blog posts, search results and missing pages.'],
+      ['A showroom to scroll', 'A car turns in front of the visitor as they read, from arrival to close-up.'],
+      ['A fleet to look over', 'Each car shown large in the same manner, so choosing is easy.'],
+      ['Drive tonight', 'Two fields, a name and a number, for someone who wants to be called now.'],
+      ['Reserve', 'Car and dates first, then contact details, for someone planning ahead.'],
+      ['Computer and phone', 'A layout of its own for each, with the demonstration site to try.'],
     ],
     behind: [
-      ['Design', 'The client chose one design direction from drafts: deep ink blue with gold, teal and ember accents, set in Lora and Poppins.'],
-      ['Development', 'WordPress with the Elementor page builder and a custom AimPlify theme. The theme’s effects run from one small script without jQuery.'],
-      ['Accessibility', 'A skip-to-content link, a menu that closes with Escape and returns focus, and reduced-motion settings that switch off the star animation, card tilt and cursor glow.'],
-      ['Handover', 'The site runs on hosting the client owns and controls; it was built to be handed over and edited.'],
+      ['Design', 'Black marble, champagne metal, monumental lettering and one warm light.'],
+      ['Development', 'A self-contained demonstration page, and a 3D car drawn with Three.js on computers, with rendered views elsewhere.'],
+      ['What a real one would need', 'The business’s own cars and photographs, its terms and requirements, a tested way to receive requests, and its approval of every claim.'],
     ],
-    notOurs: ['The writing and supplied images are the client’s.', 'WordPress, Elementor, fonts and hosting are provided by other companies and the client.'],
-    outcomes: ['Live at arkommunities.com.', 'A five-page informational website that works on phones, tablets and computers.', 'Pages, menu and footer that can be edited in WordPress.', 'No traffic or enquiry figures are published here, because none have been measured by us.'],
-    desk: shots('arkommunities', 'desk', ['Arkommunities home page on a computer', 'The “Our Foundation” section', 'The frequently asked questions page']),
-    phone: shots('arkommunities', 'phone', ['Home page on a phone', 'A reading section on a phone', 'Questions page on a phone']),
-    walk: { desk: [shot('arkommunities', 'walk-desk'), 6750], phone: [shot('arkommunities', 'walk-phone'), 7596], note: 'Screens captured from the home, about and questions pages of arkommunities.com.' },
+    notOurs: ['Photographs are openly licensed works by their photographers, credited beside them. The 3D car is a public-domain model.', 'Vehicle names belong to their makers. No maker or rental company is connected with this concept.'],
+    outcomes: ['A concept you can try: the showroom, the fleet, both booking paths and the demonstration site.', 'No results are claimed. It is a proposal.'],
+    desk: shots('exotics', 'desk', ['The concept site on a computer', 'The fleet on the concept site', 'The booking form on the concept site']),
+    phone: shots('exotics', 'phone', ['The concept site on a phone', 'The fleet on a phone', 'Booking on a phone']),
+    walk: { desk: [shot('exotics', 'walk-desk'), 3000], phone: [shot('exotics', 'walk-phone'), 4220], note: 'A concept page built by AimPlify. Sample Exotics is not a real company.' },
     callouts: [
-      [50, 40, 'The name, unhurried', 'The opening gives the name and its three-part line room before anything else asks for attention.'],
-      [50, 22, 'A drawn network', 'A star-network animation sits over the client’s lighthouse artwork, and stops for visitors who ask for reduced motion.'],
-      [24, 93, 'The guiding principle', 'A scrolling line keeps the community’s own sentence in view.'],
+      [50, 34, 'The word, then the car', 'One large word and one large car, before anything asks to be read.'],
+      [86, 9, 'Drive tonight, always in reach', 'The short way stays in the header on every size of screen.'],
+      [42, 88, 'Two ways on', 'Look over the fleet, or go straight to reserving.'],
     ],
   },
   {
@@ -127,7 +127,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'logistics',
     kind: 'concept',
-    name: 'Logistics Command Concept',
+    name: 'Logistics & AI Receptionist',
     word: 'Dispatch',
     industry: 'Illustrative logistics demonstration',
     intro: 'An AimPlify demonstration of what a freight company’s website and AI receptionist could do together. It is not a client project.',
@@ -160,6 +160,46 @@ export const PROJECTS: Project[] = [
       [26, 52, 'One clear request', 'The first screen asks for the shipment, not for a blank message.'],
       [76, 40, 'Status at a glance', 'An illustrative panel: where a sample shipment is and what happens next.'],
       [84, 6, 'A person is one call away', 'The phone number slot stays in the header on every size of screen.'],
+    ],
+  },
+  {
+    id: 'arkommunities',
+    kind: 'client',
+    name: 'Arkommunities',
+    word: 'Gather',
+    industry: 'Community network',
+    intro: 'A five-page website that explains a regional network of independent communities of entrepreneurs, craftsmen, artists and builders.',
+    live: 'https://arkommunities.com/',
+    host: 'arkommunities.com',
+    accent: '#dca46a',
+    opening: 'An idea people already lived, given a public home.',
+    objective: 'Give an idea that already exists between people a clear public home: who Arkommunities are, how they live it out, and how to get in touch.',
+    overview: 'Arkommunities describes itself as a regional network of independent communities of entrepreneurs, craftsmen, artists, builders and creators, united by Kingdom values expressed through everyday life in the marketplace. AimPlify designed and built its informational website.',
+    challenge: [
+      'Arkommunities is not a new platform or institution. It is a name for something people have long done: sharing knowledge, passing on practical skills, mentoring and creating opportunities for one another. The website had to make that easy to understand and to recognise.',
+      'That means a good deal of carefully worded text, read comfortably on phones and computers, with an obvious way to make contact.',
+    ],
+    built: [
+      ['Five pages', 'Home, About, Resources, FAQ and Projects, with the client’s own text and images, including the lighthouse artwork used as the main picture.'],
+      ['A custom WordPress theme', 'The approved design turned into a theme of our own, with the header, menu and footer managed from WordPress and the pages editable there.'],
+      ['Moving parts that serve the words', 'A scrolling line of the guiding principle, questions that open on a click, a star-network animation and gentle reveals as the page is read.'],
+      ['Contact and blog pages', 'A contact button that opens an email to the community, and matching designs for blog posts, search results and missing pages.'],
+    ],
+    behind: [
+      ['Design', 'The client chose one design direction from drafts: deep ink blue with gold, teal and ember accents, set in Lora and Poppins.'],
+      ['Development', 'WordPress with the Elementor page builder and a custom AimPlify theme. The theme’s effects run from one small script without jQuery.'],
+      ['Accessibility', 'A skip-to-content link, a menu that closes with Escape and returns focus, and reduced-motion settings that switch off the star animation, card tilt and cursor glow.'],
+      ['Handover', 'The site runs on hosting the client owns and controls; it was built to be handed over and edited.'],
+    ],
+    notOurs: ['The writing and supplied images are the client’s.', 'WordPress, Elementor, fonts and hosting are provided by other companies and the client.'],
+    outcomes: ['Live at arkommunities.com.', 'A five-page informational website that works on phones, tablets and computers.', 'Pages, menu and footer that can be edited in WordPress.', 'No traffic or enquiry figures are published here, because none have been measured by us.'],
+    desk: shots('arkommunities', 'desk', ['Arkommunities home page on a computer', 'The “Our Foundation” section', 'The frequently asked questions page']),
+    phone: shots('arkommunities', 'phone', ['Home page on a phone', 'A reading section on a phone', 'Questions page on a phone']),
+    walk: { desk: [shot('arkommunities', 'walk-desk'), 6750], phone: [shot('arkommunities', 'walk-phone'), 7596], note: 'Screens captured from the home, about and questions pages of arkommunities.com.' },
+    callouts: [
+      [50, 40, 'The name, unhurried', 'The opening gives the name and its three-part line room before anything else asks for attention.'],
+      [50, 22, 'A drawn network', 'A star-network animation sits over the client’s lighthouse artwork, and stops for visitors who ask for reduced motion.'],
+      [24, 93, 'The guiding principle', 'A scrolling line keeps the community’s own sentence in view.'],
     ],
   },
 ]

@@ -9,26 +9,29 @@ import sharp from 'sharp'
 
 const from = process.argv[2] ?? 'assets-src/project-captures2'
 
-// the demonstration is our own page, photographed straight from the file
-{
+// our demonstrations are our own pages: the logistics one is photographed from the file, the rental concept from the
+// preview server, which gives it its pictures
+const DEMOS = { logistics: pathToFileURL('public/demos/logistics.html').href, exotics: `${process.env.BASE ?? 'http://localhost:4190'}/demos/exotics.html` }
+for (const [demo, url] of Object.entries(DEMOS)) {
   const b = await chromium.launch({ channel: 'chrome' })
-  const url = pathToFileURL('public/demos/logistics.html').href
   for (const [shape, opts] of [['desk', { viewport: { width: 1440, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true }]]) {
     const p = await (await b.newContext(opts)).newPage()
     await p.goto(url)
     await p.addStyleTag({ content: 'html{scroll-behavior:auto}' })
     const total = await p.evaluate(() => document.documentElement.scrollHeight)
     const step = opts.viewport.height
-    const views = [['home', 0], ['request', await p.evaluate(() => document.querySelector('#request').offsetTop)], ['status', await p.evaluate(() => document.querySelector('#status').getBoundingClientRect().top + scrollY - 90)]]
+    await p.evaluate(async () => { for (const i of document.images) i.loading = 'eager'; await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))) })
+    const at = (s, lift = 0) => p.evaluate(([s, lift]) => document.querySelector(s).getBoundingClientRect().top + scrollY - lift, [s, lift])
+    const views = demo === 'logistics' ? [['home', 0], ['request', await at('#request')], ['status', await at('#status', 90)]] : [['home', 0], ['fleet', await at('#fleet')], ['book', await at('#book')]]
     for (const [name, y] of views) {
       await p.evaluate((y) => window.scrollTo(0, y), y)
       await p.waitForTimeout(200)
-      await p.screenshot({ path: `${from}/logistics-${name}-${shape}-0.png` })
+      await p.screenshot({ path: `${from}/${demo}-${name}-${shape}-0.png` })
     }
     for (let k = 0; k * step < total; k++) {
       await p.evaluate((y) => window.scrollTo(0, y), Math.min(k * step, total - step))
       await p.waitForTimeout(150)
-      await p.screenshot({ path: `${from}/logistics-all-${shape}-${k}.png` })
+      await p.screenshot({ path: `${from}/${demo}-all-${shape}-${k}.png` })
     }
   }
   await b.close()
@@ -38,6 +41,12 @@ const range = (prefix, shape, list) => list.map((k) => `${prefix}-${shape}-${k}`
 const all = (prefix, shape) => readdirSync(from).filter((f) => f.startsWith(`${prefix}-${shape}-`)).map((f) => f.replace('.png', '')).sort((a, b) => Number(a.split('-').pop()) - Number(b.split('-').pop()))
 
 const PICK = {
+  exotics: {
+    desk: ['exotics-home-desk-0', 'exotics-fleet-desk-0', 'exotics-book-desk-0'],
+    phone: ['exotics-home-phone-0', 'exotics-fleet-phone-0', 'exotics-book-phone-0'],
+    walkDesk: all('exotics-all', 'desk'),
+    walkPhone: all('exotics-all', 'phone'),
+  },
   arkommunities: {
     desk: ['arkommunities-home-desk-0', 'arkommunities-home-desk-5', 'arkommunities-faq3-desk-0'],
     phone: ['arkommunities-home-phone-0', 'arkommunities-home-phone-1', 'arkommunities-faq3-phone-1'],

@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import type { LiveTier } from '@/atrium/lib/capability'
 import { projectById, type ProjectId } from '@/content/projects'
 import { sceneAssets } from './assets'
+import { CAR_URL } from './car'
 import { Rooftop } from './Rooftop'
 import { Room } from './Room'
 import { Rig } from './Rig'
@@ -18,6 +19,7 @@ export function preload(id: ProjectId, tier: LiveTier) {
   useGLTF.preload(a.model, false)
   useTexture.preload(a.maps)
   useTexture.preload(`/images/projects/${id}/screen.webp`)
+  if (id === 'exotics') useGLTF.preload(CAR_URL, false)
 }
 
 class Guard extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {

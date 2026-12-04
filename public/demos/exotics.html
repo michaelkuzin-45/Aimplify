@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample Exotics: a proposed website concept by AimPlify</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --night: #0b0908; --raise: #15110e; --line: rgba(226, 172, 102, 0.26); --text: #f6efe4; --soft: #bfb3a2; --gold: #e2ac66; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--night); color: var(--text); font: 400 17px/1.6 'Segoe UI', system-ui, sans-serif; }
+  .flag { background: var(--gold); color: #1c1004; text-align: center; font-weight: 700; font-size: 14px; padding: 7px 14px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 18px 6%; border-bottom: 1px solid var(--line); }
+  .mark { font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; font-size: 15px; }
+  nav { display: flex; gap: 22px; }
+  nav a { color: var(--soft); text-decoration: none; font-size: 15px; padding: 8px 0; }
+  .btn, li button, .ways button { font: 700 15px 'Segoe UI', system-ui, sans-serif; background: var(--gold); color: #1c1004; border: 0; border-radius: 2px; padding: 13px 22px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .hero { position: relative; overflow: hidden; padding: 64px 6% 0; text-align: center; background: radial-gradient(60% 55% at 50% 66%, #3a2a18, var(--night) 72%); }
+  h1 { font-size: clamp(56px, 17vw, 240px); line-height: 0.82; letter-spacing: -0.045em; font-weight: 900; text-transform: uppercase; }
+  .hero img { display: block; width: min(100%, 1180px); margin: -6% auto 0; position: relative; }
+  .hero p { font-size: 21px; color: var(--soft); margin: 0 auto 26px; max-width: 34ch; }
+  .hero .btn { margin: 0 6px 56px; }
+  .quiet { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  section { padding: 80px 6%; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(30px, 4vw, 54px); line-height: 1.04; letter-spacing: -0.025em; margin-bottom: 30px; text-transform: uppercase; }
+  ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 38px 28px; }
+  li img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 14px; }
+  li h3 { font-size: 21px; }
+  li p { color: var(--soft); }
+  .credit { font-size: 13px; margin-bottom: 12px; }
+  .credit a { color: var(--soft); }
+  .ways { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .ways button[aria-pressed='false'] { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+  label { display: grid; gap: 6px; font-size: 14px; color: var(--soft); }
+  input { width: 100%; background: var(--raise); border: 1px solid var(--line); color: var(--text); padding: 13px 12px; font: inherit; border-radius: 2px; }
+  .wide { grid-column: 1 / -1; }
+  [hidden] { display: none !important; }
+  footer { padding: 34px 6%; color: var(--soft); font-size: 14px; border-top: 1px solid var(--line); }
+  @media (max-width: 760px) { nav { display: none; } ul, form { grid-template-columns: minmax(0, 1fr); } section { padding: 52px 22px; } .hero { padding: 40px 22px 0; } header { padding: 14px 22px; } }
+</style>
+</head>
+<body>
+<p class="flag">AimPlify website concept. Sample Exotics is not a real company, no car is on offer and nothing is sent.</p>
+<header><span class="mark">Sample Exotics</span><nav><a href="#fleet">Fleet</a><a href="#book">Reserve</a></nav><a class="btn" href="#book" data-way="tonight">Drive tonight</a></header>
+<div class="hero">
+  <h1>Exotics</h1>
+  <img src="/images/projects/exotics/car-hero.webp" alt="An illustrative sports car in a showroom light" width="1600" height="820">
+  <p>Choose the car, say when, and talk to a person.</p>
+  <a class="btn" href="#fleet">See the fleet</a><a class="btn quiet" href="#book">Reserve</a>
+</div>
+<section id="fleet"><h2>The fleet, car by car</h2><ul><li><img src="/images/websites/automotive/huracan-front.webp" alt="Lamborghini Huracán Performante" loading="lazy" width="1200" height="800"><h3>Lamborghini Huracán Performante</h3><p>V10 coupe</p><p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Lamborghini_Hurac%C3%A1n_Performante_at_IAA_2017_by_Nicolas_V%C3%B6lcker.jpg" target="_blank" rel="noopener noreferrer">Nicolas Völcker</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><button type="button" data-pick="Lamborghini Huracán Performante">Choose this car</button></li><li><img src="/images/websites/automotive/ferrari-front.webp" alt="Ferrari 488 GTB" loading="lazy" width="1200" height="800"><h3>Ferrari 488 GTB</h3><p>V8 coupe</p><p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Ferrari-Monaco-4071026.jpg" target="_blank" rel="noopener noreferrer">ermell</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><button type="button" data-pick="Ferrari 488 GTB">Choose this car</button></li><li><img src="/images/websites/automotive/mclaren-front.webp" alt="McLaren 720S" loading="lazy" width="1200" height="800"><h3>McLaren 720S</h3><p>V8 coupe</p><p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Maclaren_720S_PA280972-PSD.jpg" target="_blank" rel="noopener noreferrer">Ermell</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><button type="button" data-pick="McLaren 720S">Choose this car</button></li><li><img src="/images/websites/automotive/cullinan-front.webp" alt="Rolls-Royce Cullinan" loading="lazy" width="1200" height="800"><h3>Rolls-Royce Cullinan</h3><p>Luxury SUV</p><p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Rolls-Royce_Cullinan_001.jpg" target="_blank" rel="noopener noreferrer">Jengtingchen</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p><button type="button" data-pick="Rolls-Royce Cullinan">Choose this car</button></li></ul><p class="credit" style="margin-top:22px">Illustrative photographs under open licences. They show vehicles unconnected with this concept.</p></section>
+<section id="book">
+  <h2>Two ways to ask</h2>
+  <div class="ways" role="group" aria-label="Way to ask"><button type="button" data-way="tonight" aria-pressed="true">Drive tonight</button><button type="button" data-way="reserve" aria-pressed="false">Reserve for later</button></div>
+  <form onsubmit="return false">
+    <label data-later hidden>Car<input id="car" type="text" placeholder="Choose from the fleet" autocomplete="off"></label>
+    <label data-later hidden>Dates<input type="text" placeholder="Pick-up and return" autocomplete="off"></label>
+    <label>Name<input type="text" autocomplete="off"></label>
+    <label>Phone<input type="text" inputmode="tel" autocomplete="off"></label>
+    <div class="wide"><button class="btn" type="button" id="send">Send the request</button></div>
+    <p class="wide" id="said" role="status" style="color:var(--soft)"></p>
+  </form>
+</section>
+<footer>A proposed website concept designed by AimPlify. Not a completed or commissioned project. The opening car is a public-domain 3D model.</footer>
+<script>
+  const ways = document.querySelectorAll('.ways button')
+  const pick = (w) => { ways.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.way === w))); document.querySelectorAll('[data-later]').forEach((e) => { e.hidden = w !== 'reserve' }); document.getElementById('said').textContent = '' }
+  document.querySelectorAll('[data-way]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.way)))
+  document.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { pick('reserve'); document.getElementById('car').value = b.dataset.pick; document.getElementById('book').scrollIntoView() }))
+  document.getElementById('send').addEventListener('click', () => { document.querySelectorAll('#book input').forEach((i) => { i.value = '' }); document.getElementById('said').textContent = 'Nothing was sent. This is a demonstration.' })
+</script>
+</body>
+</html>

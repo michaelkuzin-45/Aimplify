@@ -418,14 +418,15 @@ def pavilion():
     glow(A, "#ffd0a0", 5, (TX[0] - 0.4, TX[1] + 0.4), (4.975, 5.0), (front + 0.3, front + 0.33))
     light((0.0, 4.9, front + 0.32), (0.0, 2.0, front - 0.1), 22.0, 130, WARM, h=0.08)
     # fins of walnut between the doors
-    for a, b in ((TX[0], holes[0][0] - 0.55), (holes[0][1] + 0.55, holes[1][0] - 0.55), (holes[1][1] + 0.55, holes[2][0] - 0.55), (holes[2][1] + 0.55, TX[1])):
-        n = int((b - a) / 0.2)
+    spans = [(TX[0], holes[0][0] - 0.55)] + [(holes[i][1] + 0.55, holes[i + 1][0] - 0.55) for i in range(len(holes) - 1)] + [(holes[-1][1] + 0.55, TX[1])]
+    for a, b in spans:
+        n = max(int((b - a) / 0.2), 0)
         for k in range(n):
             x = a + (b - a) * (k + 0.5) / n
             blk(A, T["walnut"], (x - 0.04, x + 0.04), (0.16, 4.7), (front, front + 0.09), kind="shell", bevel=0.006, segments=1)
     sw, sh = PO["sign"]["size"]
     sy = PO["sign"]["y"]
-    accents = ("#5f9bff", "#ff4638", "#35b6ff")
+    accents = ("#e8b25c", "#ff4638", "#35b6ff", "#ffae68")
     for i, x in enumerate(PO["x"]):
         # architrave: dark marble jambs standing proud, a champagne line inside them
         for s in (-1, 1):
@@ -455,8 +456,8 @@ def pavilion():
             door_leaf(i, side, x, w, h - 0.01, z + 0.06)
         # a pair of clipped olives either side of the middle door's walk
     for s in (-1, 1):
-        C.olive(A, s * 2.8, z + 1.15, 2.3, vessel="ceramic")
-        C.olive(A, s * 8.9, z + 1.15, 2.6, vessel="ceramic")
+        C.olive(A, s * 4.5, z + 0.85, 2.2, vessel="ceramic")
+        C.olive(A, s * 9.45, z + 1.15, 2.6, vessel="ceramic")
 
 
 def sky_fill():
@@ -493,7 +494,7 @@ VIEWS = {
     "bar": ((-3.9, 1.85, 2.2), (-9.6, 1.35, -3.9), 54),
     "dance": ((2.1, 2.1, -6.4), (7.8, 0.8, -12.0), 56),
     "doors": ((0.0, 1.9, -6.2), (0.0, 2.2, -18.0), 52),
-    "door": ((-5.6, 1.7, -13.0), (-5.6, 2.2, -18.0), 56),
+    "door": ((-6.75, 1.7, -13.0), (-6.75, 2.2, -18.0), 56),
     "back": ((0.0, 2.2, -10.0), (0.0, 3.4, 6.0), 62),
 }
 

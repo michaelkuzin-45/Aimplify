@@ -39,7 +39,7 @@ for (const [shape, tier, viewport, scale, size] of [['wide', 'full', { width: 12
   }
   await style.evaluate((s) => s.remove())
   if (review) await page.screenshot({ path: `${review}/pf-${shape}-ui-doors.png` })
-  for (const id of ['arkommunities', 'markov-automotive', 'logistics']) {
+  for (const id of ['exotics', 'markov-automotive', 'logistics', 'arkommunities']) {
     await open(`/projects/${id}`)
     await page.waitForTimeout(3000)
     if (review) await page.screenshot({ path: `${review}/pf-${shape}-${id}-ui.png` })

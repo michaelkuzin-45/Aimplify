@@ -16,7 +16,7 @@ export const STOPS: readonly Stop[] = [
   { id: 'seating', name: 'Seating', wide: [[1.9, 1.8, 1.7], [8.2, 0.65, -3.1], 56], tall: [[1.2, 2.2, 2.6], [7.4, 0.5, -3], 74] },
   { id: 'bar', name: 'Bar', wide: [[-2.9, 1.9, 0.6], [-9.5, 1.3, -3.9], 54], tall: [[-2.2, 2.0, 1.0], [-9.2, 1.2, -3.8], 74] },
   { id: 'dance', name: 'Dance floor', wide: [[1.5, 2.15, -5.7], [7.8, 0.85, -12], 56], tall: [[0.6, 2.5, -4.6], [7.4, 0.6, -12], 74] },
-  { id: 'projects', name: 'Project doors', wide: [[0, 1.95, -6.4], [0, 2.2, -18], 53], tall: [[0, 2.5, 0.2], [0, 2.0, -18], 80] },
+  { id: 'projects', name: 'Project doors', wide: [[0, 1.95, -5.9], [0, 2.2, -18], 53], tall: [[0, 2.7, 2.4], [0, 2.0, -18], 85] },
 ]
 export const DOORS_STOP = STOPS.length - 1
 
@@ -28,16 +28,21 @@ export function through(i: number, tall: boolean): { keys: Key[]; opensAt: numbe
   const x = doorX(i)
   const from = STOPS[DOORS_STOP]![tall ? 'tall' : 'wide']
   const fov = tall ? 76 : 55
+  // the outer doors are approached a little straighter, past the garden either side
+  const wide = Math.abs(x) > 5
   return {
     opensAt: 0.16,
     keys: [
       from,
-      [[x * 0.72, 1.85, -11.8], [x, 2.0, FRONT], fov],
-      [[x * 1.03, 1.75, -15.2], [x, 1.8, FRONT - 3], fov],
+      [wide ? [x * 0.52, 1.85, -12.7] : [x * 0.72, 1.85, -11.8], [x, 2.0, FRONT], fov],
+      [wide ? [x * 0.97, 1.75, -15.7] : [x * 1.03, 1.75, -15.2], [x, 1.8, FRONT - 3], fov],
       [[x, 1.7, FRONT - 0.9], [x, 1.7, FRONT - 6], fov],
     ],
   }
 }
+
+/** How much higher than usual a room hangs its pictures. */
+export const raised = (place: string) => ((plan.roomFor as Record<string, { screen?: { centre: number[] } }>)[place]?.screen?.centre[1] ?? plan.room.screen.centre[1]!) - plan.room.screen.centre[1]!
 
 export type View = 'rest' | 'display' | 'phone' | 'left' | 'right'
 export const VIEWS: { id: View; name: string }[] = [

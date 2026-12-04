@@ -46,7 +46,7 @@ export function MobileHall({ go, offer3d }: { go: Go; offer3d: boolean }) {
         <Still id="projects/terrace" eager />
         <div>
           <h1 id="mh-h">Past projects</h1>
-          <p>Two client websites and one demonstration of ours. Swipe through the exhibitions.</p>
+          <p>Two client websites and two concepts of ours. Swipe through the exhibitions.</p>
           <div className="pf-actions">
             {offer3d && <button type="button" className="btn" onClick={() => { chose3d(true); window.location.assign(projectPath()) }}>Walk the rooftop in 3D</button>}
             <Btn href="/">Return to hotel</Btn>
@@ -58,7 +58,7 @@ export function MobileHall({ go, offer3d }: { go: Go; offer3d: boolean }) {
           <li key={p.id} className={`mh-card mh-card--${p.id}${going === p.id ? ' is-chosen' : ''}`} style={{ '--accent': p.accent } as CSSProperties}>
             <Still id={`projects/${p.id}`} />
             <p className="mh-word" aria-hidden="true">{p.word}</p>
-            <img className="mh-hand" src={p.phone[0]![1]} alt="" width="390" height="844" loading="lazy" decoding="async" />
+            <img className="mh-hand" src={p.id === 'exotics' ? '/images/projects/exotics/car-hero.webp' : p.phone[0]![1]} alt="" width="390" height="844" loading="lazy" decoding="async" />
             <div className="mh-words">
               <p className="pf-industry">{p.industry}</p>
               <h2>{p.name}</h2>

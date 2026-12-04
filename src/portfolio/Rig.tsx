@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import type { LiveTier } from '@/atrium/lib/capability'
 import type { Control } from './control'
 import { between, ease, makePath, newPose, type Pose } from './path'
-import { DOORS_STOP, ROOM_VIEWS, STOPS, roomEntry, through } from './route'
+import { DOORS_STOP, ROOM_VIEWS, STOPS, raised, roomEntry, through } from './route'
 
 export const ARRIVAL = 17
 export const ENTRY = 3.6
@@ -106,8 +106,10 @@ export function Rig({ tier, control, fade, onArrived, onThrough }: { tier: LiveT
         const view = ROOM_VIEWS[c.view][shape]
         const k = c.jump ? 1 : 1 - Math.exp(-delta * 2.8)
         c.jump = false
-        pose.position.lerp(tmp.set(...view[0]), k)
-        pose.target.lerp(tmp.set(...view[1]), k)
+        // a room that hangs its pictures higher is looked at that much higher
+        const lift = (c.view === 'display' || c.view === 'phone') ? raised(c.place) : 0
+        pose.position.lerp(tmp.set(view[0][0], view[0][1] + lift, view[0][2]), k)
+        pose.target.lerp(tmp.set(view[1][0], view[1][1] + lift, view[1][2]), k)
         pose.fov += (view[2] - pose.fov) * k
       }
       dark = 1 - between(0.05, 1.2, st.t)

@@ -3,6 +3,7 @@ import { useState, type MouseEvent } from 'react'
 import { Btn } from '@/components/Chrome'
 import { PROJECTS, projectPath, type Project, type ProjectId } from '@/content/projects'
 import { CallStory, Callouts, Opening, Reveal, Screens, Walk, Workflow } from './Exhibit'
+import { Booking, Fleet, Viewing } from './Showroom'
 
 export type Go = (to: ProjectId | undefined, e: MouseEvent) => void
 
@@ -64,6 +65,23 @@ export function CaseStudy({ project: p, go }: { project: Project; go: Go }) {
         <ul className="pf-pairs">{p.built.map(([t, text]) => <li key={t}><Reveal><h3>{t}</h3><p>{text}</p></Reveal></li>)}</ul>
       </section>
 
+      {p.id === 'exotics' && (
+        <>
+          <section className="ex-wide ex-wide--view" aria-labelledby="view-h">
+            <h2 id="view-h">The showroom, in motion</h2>
+            <Viewing />
+          </section>
+          <section className="ex-wide" aria-labelledby="fleet-h">
+            <h2 id="fleet-h">The fleet</h2>
+            <Fleet />
+          </section>
+          <section className="ex-wide" aria-labelledby="book-h">
+            <h2 id="book-h">Try the booking experience</h2>
+            <Booking />
+          </section>
+        </>
+      )}
+
       <section className="ex-wide" id="walk" aria-labelledby="walk-h">
         <h2 id="walk-h">The work, screen by screen</h2>
         <Walk project={p} />
@@ -74,7 +92,7 @@ export function CaseStudy({ project: p, go }: { project: Project; go: Go }) {
         <Screens project={p} />
       </section>
 
-      {concept && (
+      {p.id === 'logistics' && (
         <section className="ex-wide" aria-labelledby="call-h">
           <h2 id="call-h">A call, step by step</h2>
           <CallStory />

@@ -17,7 +17,7 @@ const THINGS = [
   [8.9, -1.1, 1.75, 1.0], [6.4, -4.2, 1.5, 1.0], [4.95, 0.5, 0.5, 0.95], [6.5, 1.75, 0.5, 0.95], [6.7, -1.2, 0.7, 0.9], [9.9, 1.9, 1.0, 3.8], [9.9, -4.4, 1.0, 3.6], [4.4, -5.6, 0.85, 3.2],
   [-8.45, -1.0, 0.55, 1.4], [-8.45, -3.0, 0.55, 1.4], [-8.45, -5.0, 0.55, 1.4], [-7.6, -1.9, 0.35, 0.8], [-7.6, -4.1, 0.35, 0.8], [-6.55, 0.75, 0.15, 3.5], [-6.55, -6.75, 0.15, 3.5],
   [5.02, -9.02, 0.15, 3.4], [5.02, -12.98, 0.15, 3.4], [-8.9, -12.1, 1.6, 1.0], [-6.85, -12.1, 0.7, 0.6], [-4.9, -11.25, 0.5, 0.95], [-4.9, -13.0, 0.5, 0.95], [-4.0, -8.6, 0.8, 2.9], [-4.5, -15.4, 0.9, 3.3],
-  [-2.8, -16.5, 0.65, 2.8], [2.8, -16.5, 0.65, 2.8], [-8.9, -16.5, 0.75, 3.1], [8.9, -16.5, 0.75, 3.1],
+  [-4.5, -17.15, 0.55, 2.7], [4.5, -17.15, 0.55, 2.7], [-9.45, -16.85, 0.75, 3.1], [9.45, -16.85, 0.75, 3.1],
 ]
 const curveOf = (keys) => new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k[0])), false, 'centripetal')
 
@@ -37,7 +37,7 @@ for (const shape of ['wide', 'tall']) {
     }
   })
   test(`each door (${shape}) is gone through by its opening`, () => {
-    for (let d = 0; d < 3; d++) {
+    for (let d = 0; d < plan.portals.ids.length; d++) {
       const curve = curveOf(through(d, shape === 'tall').keys)
       for (let i = 0; i <= 400; i++) {
         const p = curve.getPoint(i / 400)
@@ -61,9 +61,10 @@ for (const shape of ['wide', 'tall']) {
   })
 }
 
-test('three exhibitions, each with somewhere real to go, its own page and every part of a case study', () => {
-  assert.deepEqual(PROJECTS.map((p) => p.live), ['https://arkommunities.com/', 'https://markovautomotive.com/', '/demos/logistics.html'])
-  assert.deepEqual(PROJECTS.map((p) => p.kind), ['client', 'client', 'concept'])
+test('four exhibitions in the order of their doors, Arkommunities last, each with somewhere real to go, its own page and every part of a case study', () => {
+  assert.deepEqual(PROJECTS.map((p) => p.live), ['/demos/exotics.html', 'https://markovautomotive.com/', '/demos/logistics.html', 'https://arkommunities.com/'])
+  assert.deepEqual(PROJECTS.map((p) => p.kind), ['concept', 'client', 'concept', 'client'])
+  assert.equal(PROJECTS.at(-1).id, 'arkommunities')
   assert.deepEqual(PROJECTS.map((p) => p.id), plan.portals.ids)
   const sitemap = readFileSync(here('public/sitemap.xml'), 'utf8')
   for (const p of PROJECTS) {
@@ -81,6 +82,12 @@ test('the case studies claim no figures and show no private details', () => {
   const text = JSON.stringify(PROJECTS)
   assert.doesNotMatch(text, /\d+\s?%|\$\s?\d|\d{3}[-.]\d{3}[-.]\d{4}|[\w.]+@[\w.]+\.\w+|formspree\.io\/f\//i)
   assert.doesNotMatch(text, /(increased|grew|boosted|doubled|ranking)/i)
+})
+
+test('the exotic rental exhibition is plainly a proposal with a made-up company', () => {
+  const p = PROJECTS.find((x) => x.id === 'exotics')
+  assert.match(p.intro, /Not a completed or commissioned project/)
+  assert.match(readFileSync(here('public/demos/exotics.html'), 'utf8'), /not a real company[^]*nothing is sent/i)
 })
 
 test('the logistics exhibition is plainly our own demonstration', () => {

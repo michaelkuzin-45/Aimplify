@@ -3,7 +3,7 @@
  * the work appears: the real website on the great display (a capture of the live site), its phone view beside it, four
  * lettered panels on the walls, and for the shipper a floor of travelling routes.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
@@ -11,26 +11,31 @@ import type { LiveTier } from '@/atrium/lib/capability'
 import { BODY, canvasTexture } from '@/atrium/scene/fx'
 import type { Project } from '@/content/projects'
 import { sceneAssets } from './assets'
+import { CAR_URL, carStudio, dressCar } from './car'
 import { dress, studio } from './dress'
 import plan from './plan.json'
 import type { Control } from './control'
 import type { View } from './route'
 import { between } from './path'
 
-const R = plan.room
 const SECTIONS = 4
 const EXPOSURE: Record<string, Record<string, number>> = {
   arkommunities: { floor: 2.15, shell: 2.55, furnish: 2.85 },
   'markov-automotive': { floor: 3.5, shell: 4.5, furnish: 4.6 },
   logistics: { floor: 5, shell: 7.4, furnish: 6.2 },
+  exotics: { floor: 3.2, shell: 3.8, furnish: 3.8 },
 }
 
 /** How each room letters its walls and what drifts in its air. */
 const MANNER = {
+  exotics: { wall: '#0d0b09', title: '#f7ead6', text: '#d2c2aa', list: '#eadcc5', face: "'Unbounded Variable', 'Unbounded', sans-serif", air: '#ffdcae', motes: 0.5, night: '#060504' },
   arkommunities: { wall: '#efe5d2', title: '#2f2218', text: '#4c3d2f', list: '#35281d', face: "'Cormorant Garamond Variable', Georgia, serif", air: '#ffe9c4', motes: 0.4, night: '#1a120b' },
   'markov-automotive': { wall: '#0c0d0f', title: '#f5f5f3', text: '#cfd1d5', list: '#e8e9eb', face: "'Barlow Condensed', 'Arial Narrow', sans-serif", air: '#fff2ea', motes: 0.7, night: '#050505' },
   logistics: { wall: '#081224', title: '#eef5ff', text: '#bfd0ea', list: '#dce8fa', face: "'Jost Variable', 'Jost', sans-serif", air: '#d8ebff', motes: 1, night: '#03060d' },
 } as const
+
+/** The room's plan, with any changes of its own. */
+const roomOf = (id: string) => ({ ...plan.room, ...(plan.roomFor as Record<string, Partial<typeof plan.room>>)[id] })
 
 const wrap = (g: CanvasRenderingContext2D, text: string, x: number, y: number, width: number, line: number) => {
   let row = ''
@@ -51,7 +56,7 @@ function panels(p: Project) {
     [p.kind === 'concept' ? 'What it shows' : 'What AimPlify built', p.built.map(([t]) => t)],
     ['Behind the build', p.behind.slice(0, 2).map(([, text]) => text)],
   ]
-  const [w, h] = R.panel as [number, number]
+  const [w, h] = plan.room.panel as [number, number]
   return items.map(([title, rows], index) => {
     const c = canvasTexture(1000, Math.round((1000 * h) / w))
     const draw = () => {
@@ -135,7 +140,24 @@ function dot() {
   return c.texture
 }
 
+/** The car on its plinth, turning very slowly. */
+function Showcar({ mirror }: { mirror: boolean }) {
+  const gl = useThree((s) => s.gl)
+  const model = useGLTF(CAR_URL, false)
+  const built = useMemo(() => { const env = carStudio(gl); return { env, car: dressCar(model.scene, env, mirror) } }, [model, gl, mirror])
+  useLayoutEffect(() => () => { built.car.dispose(); built.env.dispose() }, [built])
+  const turn = useRef<THREE.Group>(null)
+  useFrame((_, delta) => { if (turn.current) turn.current.rotation.y += Math.min(delta, 0.1) * 0.12 })
+  return (
+    <group ref={turn} position={[0.15, 0.075, -2.9]} rotation-y={-0.95}>
+      <primitive object={built.car.group} />
+      <directionalLight color="#fff0da" intensity={1.1} position={[2, 4, 3]} />
+    </group>
+  )
+}
+
 export function Room({ project, tier, control, onReady, onView }: { project: Project; tier: LiveTier; control: RefObject<Control>; onReady: () => void; onView: (v: View) => void }) {
+  const R = roomOf(project.id)
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
   const assets = useMemo(() => sceneAssets(project.id, tier), [project.id, tier])
@@ -262,6 +284,7 @@ export function Room({ project, tier, control, onReady, onView }: { project: Pro
           <meshBasicMaterial ref={mapMat} map={built.map.c.texture} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
         </mesh>
       )}
+      {project.id === 'exotics' && <Suspense fallback={null}><Showcar mirror={tier === 'full'} /></Suspense>}
       <points geometry={built.points} material={built.dust} frustumCulled={false} renderOrder={8} />
     </group>
   )
